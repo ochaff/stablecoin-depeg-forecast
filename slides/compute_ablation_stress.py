@@ -26,7 +26,8 @@ REPO = S.parent
 PATHS = REPO / "comparison_nn_vs_arima/angel_ablation_study/test_loss_paths.parquet"
 OUT, TAB, FIG = S / "data/ablation", S / "tables", S / "figures"
 ORDER = [("crps_only", "CRPS loss only"), ("no_gpd", "No GPD tails"), ("gaussian", "Gaussian output"),
-         ("no_sparsity", "No sparsity"), ("no_liq_shape", "No liquidity shape"), ("price_only", "Price only")]
+         ("no_sparsity", "No sparsity"), ("core_features", "Core features"),
+         ("no_liq_shape", "No liquidity shape"), ("price_only", "Price only")]
 GROUP = {"crps_only": "Loss and distributional head", "no_sparsity": "Input features"}
 METRICS = ["CRPS", "twCRPS", "twCRPS low", "twCRPS high", "QL 1%", "QL 99%"]
 TEX = {"CRPS": "CRPS", "twCRPS": "twCRPS", "twCRPS low": r"twCRPS$_{\mathrm{low}}$",

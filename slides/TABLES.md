@@ -46,8 +46,32 @@ rejected in every cell, TimeXer in most (strong seed dependence: 5-90 breaches a
 | SCQF ablation (`tab:scqf_ablation`): A. forecast losses, B. holdout early warning | `SL/tables/scqf_ablation.tex` | `SL/data/ablation/scqf_ablation_table.csv`, per seed `scqf_ablation_early_warning_seeds.csv` | `SL/compute_ablation_table.py` (early-warning inputs from `SL/compute_ablation_ew.py`) |
 | Ablations in calm vs stressed origins (`tab:scqf_ablation_stress`) and figure | `SL/tables/scqf_ablation_stress.tex`; figure `SL/figures/scqf_ablation_stress.{png,pdf}` | `SL/data/ablation/scqf_ablation_stress.csv` (all six metrics; calm / stressed / all origins; CIs; seeds worse than full) | `SL/compute_ablation_stress.py` |
 
-Early warning in the ablation is evaluated on the holdout only (5 eligible events); the CV folds were not
-rerun for the ablation variants.
+Variants (six seeds each, MLflow experiment 3603, listed in `SL/data/ablation/run_manifest.csv`): CRPS loss only,
+no GPD tails, Gaussian output (loss and head); no sparsity, core features, no liquidity shape, price only (inputs).
+Core features keeps the Uniswap v3 liquidity-curve block and the peg deviation (63 of 98 inputs;
+`preprocessed_datasets/dataset_alpha_0.1_core.parquet`, the `core` preset of `early_warning/cv.py`); no liquidity
+shape removes 59 of those 63 columns (it keeps `tvlUSD_100/500`, `swap_size_imbalance`, `depeg_bps`), so the two
+are near-complements.
+
+Training settings (from the hyper-parameters stored in the run checkpoints; `scripts/run_ablations.sh` reproduces
+them): batch 20 and `n_cheb` 5 for the full model and every variant, except batch 200 for no sparsity, no liquidity
+shape and price only. The command lines in `ablations.out` (batch 15, `n_cheb` 6) do not describe these runs.
+Core features uses the runs pinned in `SL/compute_ablation_core.py` (`3e49afc3`, `898fc9b9`, `58fa8f60`, `19eca16f`,
+`50be42f5`, `1ca0945d`); a later repeat under the same run names with batch 15 / `n_cheb` 6 is not used.
+
+Rebuild after adding or changing a variant: `ANGEL_ablation_analysis.ipynb` (or, for core only,
+`SL/compute_ablation_core.py`) -> `SL/compute_ablation_ew.py` -> `SL/compute_ablation_table.py`,
+`SL/compute_ablation_stress.py`, `SL/compute_value_curves.py`.
+
+Key numbers, core features vs full (% change, 95% joint interval): CRPS -0.1 [-0.7, 0.6], twCRPS -0.6 [-2.4, 1.3],
+QL 1% +0.7 [-3.6, 5.6], QL 99% -1.2 [-6.1, 3.6]; stressed origins QL 1% / QL 99% -6.1 / -6.3 (intervals include 0);
+holdout WA-NBC simple 0.270 (full 0.292), AUC 0.799 (full 0.788), 3 of 5 events on every seed. No liquidity shape:
+CRPS +2.6, QL 1% +11.2, QL 99% +10.0 (all significant); WA-NBC 0.165.
+
+Early warning in the ablation table is evaluated on the holdout only (5 eligible events); the CV folds were not
+rerun for the ablation variants. Exception: the CV pool experiment (`lightning_logs/earlywarning_pool_15bps_2026-11-19`)
+has core-feature runs with the full-model settings (`fc_core_seed{1233,7,42}`). Scored like the paper's CV row,
+CV WA-NBC simple is 0.328 [0.279, 0.378] for core vs 0.322 [0.280, 0.354] for full (not in a paper table).
 
 The manuscript currently contains an older hand-edited version (`tab:ablation`); a standalone copy is in
 `stablecoin-depeg-forecast/comparison_nn_vs_arima/angel_ablation_study/ablation_table_manuscript.tex`. Use
