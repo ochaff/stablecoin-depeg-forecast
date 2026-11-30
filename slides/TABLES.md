@@ -12,7 +12,7 @@ The model is called **SCQF** (formerly ANGEL) in every table listed here.
 |---|---|
 | Forecast evaluation (Section 5.2: benchmark, DM, VaR/ES, calibration figure) | 6 per trained model: SCQF = the six full-model ablation runs (MLflow 3603, seeds 1000, 1001, 1010, 1011, 1101, 1111); TiDE and TimeXer (spline + GPD head) = seeds 1, 7, 42, 100, 1233, 2026. GARCH, ARIMA, Naive: deterministic, 1 run |
 | Ablation | 6 matched seeds per variant (same seeds as above) |
-| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.292 and belongs in a footnote) |
+| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.337 (0.292 without the event-state mask) and belongs in a footnote) |
 
 ## Forecast evaluation (Section 5.2)
 
@@ -65,13 +65,18 @@ Rebuild after adding or changing a variant: `ANGEL_ablation_analysis.ipynb` (or,
 
 Key numbers, core features vs full (% change, 95% joint interval): CRPS -0.1 [-0.7, 0.6], twCRPS -0.6 [-2.4, 1.3],
 QL 1% +0.7 [-3.6, 5.6], QL 99% -1.2 [-6.1, 3.6]; stressed origins QL 1% / QL 99% -6.1 / -6.3 (intervals include 0);
-holdout WA-NBC simple 0.270 (full 0.292), AUC 0.799 (full 0.788), 3 of 5 events on every seed. No liquidity shape:
-CRPS +2.6, QL 1% +11.2, QL 99% +10.0 (all significant); WA-NBC 0.165.
+holdout WA-NBC simple 0.327 (full 0.337), AUC 0.810 (full 0.798), 3 of 5 events on every seed. No liquidity shape:
+CRPS +2.6, QL 1% +11.2, QL 99% +10.0 (all significant); WA-NBC 0.219 (price only 0.219, no sparsity 0.205).
+Panel B uses the event-state mask (see the early-warning section); without it (`ablation_policy_grid_unmasked.csv`,
+`auc_unmasked` in `ablation_ranking.csv`) full / core / no liquidity shape / price only are 0.292 / 0.270 / 0.165 /
+0.163.
 
 Early warning in the ablation table is evaluated on the holdout only (5 eligible events); the CV folds were not
 rerun for the ablation variants. Exception: the CV pool experiment (`lightning_logs/earlywarning_pool_15bps_2026-11-19`)
 has core-feature runs with the full-model settings (`fc_core_seed{1233,7,42}`). Scored like the paper's CV row,
-CV WA-NBC simple is 0.328 [0.279, 0.378] for core vs 0.322 [0.280, 0.354] for full (not in a paper table).
+CV WA-NBC simple is 0.328 [0.279, 0.378] for core vs 0.322 [0.280, 0.354] for full, and 0.341 [0.325, 0.364] for
+price only (`fc_price_only_seed{1233,7,42}`, batch 20, not 200 as in the holdout ablation). These three are without the
+event-state mask and are not in a paper table.
 
 The manuscript currently contains an older hand-edited version (`tab:ablation`); a standalone copy is in
 `stablecoin-depeg-forecast/comparison_nn_vs_arima/angel_ablation_study/ablation_table_manuscript.tex`. Use
@@ -88,11 +93,28 @@ The manuscript currently contains an older hand-edited version (`tab:ablation`);
 
 Upstream of these: `SL/compute_results.py` (`cv`, `holdout`, `policy` stages) and `SL/compute_calibrated.py`
 (`SL/data/calibrated_policy_grid.csv`). Rebuild order: `compute_results.py {cv,holdout,policy}` ->
-`compute_calibrated.py` -> `compute_value_curves.py`.
+`compute_calibrated.py` -> `compute_ablation_ew.py` -> `compute_value_curves.py`, `compute_ablation_table.py`
+(about 10 min in total).
 
-Key numbers (WA-NBC, simple prior, holdout / CV): SCQF 0.314 / 0.322, Kumo 0.084 / 0.096, GARCH-t 0.011 / 0.228,
-TimeXer 0.009 / 0.180, XGBoost 0.000 / 0.078, CatBoost -0.025 / 0.084, TabICL -0.048 / 0.035, TiDE -0.079 / 0.031,
-LightGBM -0.083 / 0.023, random forest -0.087 / 0.072.
+**Event-state mask (all early-warning numbers since 2026-11-30).** For every model, and for the ablation variants,
+no alert is issued at an hour where |d| >= 15 bp at any hour in [t-23, t]. The paper's argument: the task is to warn
+of new onsets (the exit decision); during an event and its 24 h reset window the breach is public and a further
+breach would not be a new onset. The rule uses only past prices and has no fitted parameter (a fitted version,
+logit p = logit s + b * recent, gave b of about -4 to -10, i.e. the same rule, and did worse on the CV). It is applied
+after calibration, in `policy_tallies` of `SL/compute_calibrated.py` (`MASK_HOURS = 24`, `recent_breach`). The
+probability rule is unchanged: raw for the forecasters, Platt for the classifiers. Unmasked results, for an
+appendix, are in `SL/data/calibrated_policy_grid_unmasked.csv`, `SL/data/ablation/ablation_policy_grid_unmasked.csv`
+and `SL/data/paper/wanbc_unmasked.csv`; they equal the numbers before the change exactly. `calibrated_brier.csv` is
+computed on the unmasked scores. The mask was chosen after seeing CV and holdout results; say so in the paper.
+ARIMA (probability about 0.76 at every hour) drops from 0.000 to -0.136 / -0.163: unmasked it alerted constantly in a
+single episode; the mask splits that episode into many.
+`SL/data/cv_summary.csv`, `holdout_summary.csv`, `cv_policy_r0p1_*` and `holdout_policy_r0p1.csv` (from
+`compute_results.py`, not in a paper table) and `simple_cost_loss_wanbc.csv` were not rerun and are unmasked.
+
+Key numbers (WA-NBC, simple prior, holdout / CV; unmasked in brackets): SCQF 0.354 / 0.418 (0.314 / 0.322),
+Kumo 0.095 / 0.103, TimeXer 0.043 / 0.233, GARCH-t 0.031 / 0.281, TiDE 0.020 / 0.115, XGBoost -0.009 / 0.080,
+CatBoost -0.035 / 0.085, TabICL -0.049 / 0.035, LightGBM -0.089 / 0.022, random forest -0.092 / 0.073,
+ARIMA -0.163 / -0.136, SCQF classifier (CV only) 0.008.
 
 ## Not covered here
 

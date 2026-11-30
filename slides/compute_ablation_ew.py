@@ -1,13 +1,16 @@
 """Holdout early-warning tallies of the SCQF (formerly ANGEL) ablations, on the probability grid of
 compute_calibrated.py, so the ablations get the same value curves as the main models.
 
-    .venv/bin/python slides/compute_ablation_ew.py      # -> slides/data/ablation/ablation_policy_grid.csv
+    .venv/bin/python slides/compute_ablation_ew.py
+    -> slides/data/ablation/ablation_policy_grid.csv (event-state mask applied, as in compute_calibrated.py),
+       slides/data/ablation/ablation_policy_grid_unmasked.csv, slides/data/ablation/ablation_ranking.csv
 
 Scores: the raw exceedance probability S_t = max_{h=2..24} P(|d_{t+h}| >= 15 bp) of every ablation seed
 (lightning_logs/holdout_exceedance_eval/scores.parquet, columns ANGEL_<variant>_seed_<seed>; six seeds per variant,
 MLflow experiment 3603). Same events, 2-24 h window and 12 h alert reset as the main comparison. The rule is
 "act when S_t >= p" on the raw probability (a forecaster needs no fitted cutoff); tallies include the lead-time-aware
-loss terms. Hourly ROC AUC / AUPRC of S_t against a breach in the 2-24 h window are written alongside.
+loss terms. Hourly ROC AUC / AUPRC against the onset label (observed hours) are written alongside, of the masked
+score (auc, auprc) and of the raw score (auc_unmasked, auprc_unmasked).
 """
 from __future__ import annotations
 
@@ -44,8 +47,10 @@ def job(col):
     y, obs, _ = build_target(frame, context, ew.target_threshold, ew.min_lead_hours, ew.max_lead_hours,
                              ew.depeg_event_reset_hours)
     m = obs & np.isfinite(sc)
-    rank = dict(variant=variant, model=VARIANT[variant], seed=int(seed), auc=roc_auc_score(y[m], sc[m]),
-                auprc=average_precision_score(y[m], sc[m]))
+    sm = np.where(CC.recent_breach(frame.timestamp, absd), 0.0, sc)
+    rank = dict(variant=variant, model=VARIANT[variant], seed=int(seed), auc=roc_auc_score(y[m], sm[m]),
+                auprc=average_precision_score(y[m], sm[m]), auc_unmasked=roc_auc_score(y[m], sc[m]),
+                auprc_unmasked=average_precision_score(y[m], sc[m]))
     return t, rank
 
 
@@ -56,9 +61,11 @@ def main():
     cols = [c for c in h if re.match(r"ANGEL_(.+)_seed_\d+$", c) and not c.startswith("ANGEL_trial100")]
     with Pool(8) as p:
         res = p.map(job, cols)
-    pd.concat([t for t, _ in res]).to_csv(OUT / "ablation_policy_grid.csv", index=False)
+    g = pd.concat([t for t, _ in res])
+    g[g.masked].drop(columns="masked").to_csv(OUT / "ablation_policy_grid.csv", index=False)
+    g[~g.masked].drop(columns="masked").to_csv(OUT / "ablation_policy_grid_unmasked.csv", index=False)
     pd.DataFrame([r for _, r in res]).to_csv(OUT / "ablation_ranking.csv", index=False)
-    print(pd.DataFrame([r for _, r in res]).groupby("model")[["auc", "auprc"]].mean().round(3))
+    print(pd.DataFrame([r for _, r in res]).groupby("model")[["auc", "auprc", "auc_unmasked", "auprc_unmasked"]].mean().round(3))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,13 @@
 """Calibrated decision-rule evaluation for the slide deck (15 bp onsets, 2-24 h lead): "act when the calibrated
 probability of an onset is >= p", tallied for p on a grid, on the 2024 CV and on the 2025-26 holdout.
 
-    .venv/bin/python slides/compute_calibrated.py        # -> slides/data/calibrated_*.csv
+    .venv/bin/python slides/compute_calibrated.py
+    -> slides/data/calibrated_policy_grid.csv (event-state mask applied: the paper's numbers),
+       slides/data/calibrated_policy_grid_unmasked.csv (no mask; appendix), slides/data/calibrated_brier.csv
+
+Event-state mask (every model, after calibration): no alert at hour t if |d| >= 15 bp at any hour in [t-23, t].
+The task is to warn of new onsets (the exit decision); during an event and its 24 h reset window a breach is public
+and would not be a new onset. Uses only past prices and has no fitted parameters.
 
 Calibration (Platt / logistic recalibration on logit(score); log1p(score) for |d|, which is not a probability)
   CV       per fold, fitted on the fold's validation block against the onset label, applied to its test block.
@@ -14,7 +20,8 @@ perfect warning at 24 h lead would avoid). From these the notebook derives
   * V(r) of a fixed policy (p = 0.1) for every cost-loss ratio r,
   * the decision-rule curve V(r) at p = r (each user acts on its own r: the deployable analogue of the envelope),
   * the (p, r) value heatmap, and the lead-time-aware value with a fixed cost per alert episode.
-Brier score / skill score of the raw and calibrated scores against the hourly onset label are stored as well.
+Brier score / skill score of the raw and calibrated scores against the hourly onset label are stored as well
+(unmasked scores).
 """
 from __future__ import annotations
 
@@ -29,11 +36,13 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "slides"))
 import threshold_free_eval as T  # noqa: E402
-from compute_results import CV_MODELS, Q8, holdout_scores, setup, MIN_LEAD, MAX_LEAD, COOLDOWN, PEAK_HOURS  # noqa: E402
+from compute_results import (CV_MODELS, Q8, holdout_scores, setup, THRESHOLD, MIN_LEAD, MAX_LEAD, COOLDOWN,  # noqa: E402
+                             PEAK_HOURS)
 from early_warning.events import build_target, score_events  # noqa: E402
 
 DATA = REPO / "slides/data"
 P_GRID = np.round(np.arange(0.01, 0.501, 0.01), 4)
+MASK_HOURS = 24          # event-state mask = the event reset (depeg_event_reset_hours): no new onset to warn about
 POOL = REPO / "lightning_logs/earlywarning_pool_15bps_2026-11-19"
 TREES_HO = REPO / "lightning_logs/earlywarning_trees_holdout_2026-11-23"
 
@@ -66,8 +75,22 @@ def brier_row(y, p_raw, p_cal, base_rate):
                 brier_cal=b_cal, bss_raw=1 - b_raw / b_ref, bss_cal=1 - b_cal / b_ref)
 
 
+def recent_breach(times, absd, hours=MASK_HOURS):
+    """True at hour t if |d| >= THRESHOLD at any hour in [t - hours + 1, t] (past and present only)."""
+    r = absd.ge(THRESHOLD).astype(float).rolling(f"{hours}h").max()
+    return r.reindex(pd.DatetimeIndex(pd.to_datetime(times, utc=True))).fillna(0).to_numpy() > 0
+
+
 def policy_tallies(frame, pc, events, ctx, absd):
-    """Tallies of 'act when pc >= p' for p in P_GRID, with lead-time-aware loss terms."""
+    """Tallies of 'act when pc >= p' for p in P_GRID, with lead-time-aware loss terms: once with every alert hour
+    after a breach in the last MASK_HOURS suppressed (masked=True, the paper's rule) and once without (masked=False)."""
+    pc = np.asarray(pc, float)
+    held = recent_breach(frame.timestamp, absd)
+    return pd.concat([_policy_tallies(frame, np.where(held, 0.0, pc), events, ctx, absd).assign(masked=True),
+                      _policy_tallies(frame, pc, events, ctx, absd).assign(masked=False)], ignore_index=True)
+
+
+def _policy_tallies(frame, pc, events, ctx, absd):
     rows = []
     for p in P_GRID:
         m = score_events(frame, pc, p, events, MIN_LEAD, MAX_LEAD, COOLDOWN, outcome_context=ctx)
@@ -184,11 +207,12 @@ def main():
     fam = {**{m: f for m, (f, _) in CV_RUNS.items()}, **{m: f for m, (f, _) in series.items()}}
     tall = pd.concat([t for t, _ in cv + ho]).assign(family=lambda x: x.model.map(fam))
     brier = pd.DataFrame([b for _, b in cv + ho if b is not None]).assign(family=lambda x: x.model.map(fam))
-    tall.to_csv(DATA / "calibrated_policy_grid.csv", index=False)
+    tall[tall.masked].drop(columns="masked").to_csv(DATA / "calibrated_policy_grid.csv", index=False)
+    tall[~tall.masked].drop(columns="masked").to_csv(DATA / "calibrated_policy_grid_unmasked.csv", index=False)
     brier.to_csv(DATA / "calibrated_brier.csv", index=False)
     pd.set_option("display.width", 200)
     print(brier.groupby(["period", "model"])[["brier_raw", "brier_cal", "bss_raw", "bss_cal"]].mean().round(4).to_string())
-    v = tall[tall.p.eq(0.1)].assign(V=lambda x: (x.D - 0.1 * x.A) / (x.N * 0.9))
+    v = tall[tall.p.eq(0.1) & tall.masked].assign(V=lambda x: (x.D - 0.1 * x.A) / (x.N * 0.9))
     print(v.groupby(["period", "calibration", "model"])[["D", "N", "A", "V"]].mean().round(2).to_string())
 
 

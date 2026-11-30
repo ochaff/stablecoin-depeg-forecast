@@ -7,8 +7,9 @@ Inputs (slides/data/ablation/, six seeds per variant, MLflow experiment 3603; ru
   forecast_summary_long.csv     mean / SD of every test loss per variant (comparison_nn_vs_arima/angel_ablation_study)
   forecast_block_bootstrap.csv  pooled % change vs the full model, 95% joint seed-and-time block bootstrap
                                 (circular blocks of 168 forecast origins; rows with block_length == 168 are used)
-  ablation_policy_grid.csv      holdout policy tallies of the raw exceedance probability (compute_ablation_ew.py)
-  ablation_ranking.csv          hourly ROC AUC / AUPRC of the exceedance probability (compute_ablation_ew.py)
+  ablation_policy_grid.csv      holdout policy tallies of the exceedance probability, event-state mask applied
+                                (compute_ablation_ew.py; no alert at hours with a 15 bp breach in the last 24 h)
+  ablation_ranking.csv          hourly ROC AUC / AUPRC of the masked exceedance probability (compute_ablation_ew.py)
 Early warning: rule S_t >= 0.1 for events, false alerts per month and V(0.1); WA-NBC = sum_r f(r) V(r) of the
 decision rule S_t >= r over r in [0.01, 0.5] under the simple expected-loss prior and the LP prior
 (slides/data/simple_cost_loss_weights.csv).
@@ -95,7 +96,8 @@ def main():
          r"block-bootstrap intervals (circular blocks of 168 forecast origins) below. Bold marks changes whose "
          r"interval excludes zero. \textbf{Panel B}: holdout early warning from the exceedance probability "
          r"$S_t=\max_{2\le h\le 24}\hat P(|d_{t+h}|\ge 15\,\text{bps})$ (5 eligible events, 2--24-hour timely "
-         r"window, 12-hour alert reset). Events, false-alert episodes per month (FA/mo.) and $V_{0.1}$ "
+         r"window, 12-hour alert reset; no alert at hours with a 15\,bps breach in the preceding 24 hours, the event "
+         r"reset window, where a breach would not be a new onset). Events, false-alert episodes per month (FA/mo.) and $V_{0.1}$ "
          r"(Eq.~\eqref{eq:cost_loss_value}) are for the rule $S_t\ge 0.1$; WA-NBC is the weighted area under the "
          r"net-benefit curve of the rule $S_t\ge r$ for $r\in[0.01,0.5]$ under the expected-loss cost--loss prior "
          r"(simple) and the liquidity-provider prior (LP). Values are means over seeds, with the range over seeds "

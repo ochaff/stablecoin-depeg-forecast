@@ -3,7 +3,7 @@
     .venv/bin/python slides/compute_value_curves.py
     -> slides/data/paper/value_curves.csv          one row per (period, model, run, calibration, rule, r)
        slides/data/paper/value_curves_summary.csv  mean / min / max over runs (headline probability only)
-       slides/data/paper/wanbc.csv, slides/tables/wanbc.tex
+       slides/data/paper/wanbc.csv, slides/tables/wanbc.tex, slides/data/paper/wanbc_unmasked.csv
 
 Sources: slides/data/calibrated_policy_grid.csv (main models; compute_calibrated.py) and
 slides/data/ablation/ablation_policy_grid.csv (SCQF ablations, holdout, raw probability; compute_ablation_ew.py).
@@ -16,6 +16,8 @@ Value
   V(r)       = (D - r A) / (N (1 - r))                                         standard cost-loss value
   V_lead(r)  = (avoided - C A) / (perfect - C N),  C = r * perfect / N (bp)    lead-time-aware value: a warning
                avoids only the part of the move still ahead at the alert; C is the cost per alert episode in bp
+Event-state mask: no alert at hours with |d| >= 15 bp in the last 24 h (compute_calibrated.py), every model;
+wanbc_unmasked.csv repeats the WA-NBC table without the mask (appendix).
 Probability: raw for the forecasters (exceedance probability), Platt-recalibrated for the direct classifiers (map
 fitted before the evaluation data); both are in value_curves.csv, `headline` marks the reported one.
 WA-NBC = sum_r f(r) V(r) of the decision rule on r in [0.01, 0.5], f normalised on the grid
@@ -37,12 +39,13 @@ ORDER = ["SCQF", "TiDE", "TimeXer", "GARCH-t", "ARIMA", "Kumo", "TabICL", "CatBo
          "Random forest", "SCQF classifier", "|d| now"]
 
 
-def load():
-    g = pd.read_csv(DATA / "calibrated_policy_grid.csv")
+def load(suffix=""):
+    """suffix "" = event-state mask applied (paper); "_unmasked" = no mask (appendix)."""
+    g = pd.read_csv(DATA / f"calibrated_policy_grid{suffix}.csv")
     g = g[g.split.eq("test")].groupby(["period", "model", "family", "calibration", "run", "p"],
                                       as_index=False)[["D", "N", "A", "F", "H", "avoided", "perfect"]].sum()
     g["model"] = g.model.replace(RENAME)
-    a = pd.read_csv(DATA / "ablation/ablation_policy_grid.csv")
+    a = pd.read_csv(DATA / f"ablation/ablation_policy_grid{suffix}.csv")
     a = a.assign(family="SCQF ablation", run="seed" + a.seed.astype(str), model="Ablation: " + a.model)
     g = pd.concat([g, a[g.columns]], ignore_index=True)
     g["p"] = g.p.round(4)
@@ -68,17 +71,8 @@ def curves(g):
     return pd.concat(rows, ignore_index=True)
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True); TAB.mkdir(exist_ok=True)
-    c = curves(load())
-    c.to_csv(OUT / "value_curves.csv", index=False)
-    h = c[c.headline]
-    summ = h.groupby(["period", "model", "family", "calibration", "rule", "r"]).agg(
-        runs=("run", "nunique"), V=("V", "mean"), V_min=("V", "min"), V_max=("V", "max"),
-        V_lead=("V_lead", "mean"), V_lead_min=("V_lead", "min"), V_lead_max=("V_lead", "max"),
-        C_bp=("C_bp", "mean")).reset_index()
-    summ.to_csv(OUT / "value_curves_summary.csv", index=False)
-
+def wanbc_table(h):
+    """WA-NBC per (period, model, probability) of the decision rule, mean / min / max over runs."""
     W = pd.read_csv(DATA / "simple_cost_loss_weights.csv", index_col=0)
     assert np.allclose(W.index.to_numpy(), R)
     W = {k: W[col].to_numpy() / W[col].sum() for k, col in PRIORS.items()}
@@ -95,8 +89,24 @@ def main():
         r["WA-NBC lead"], r["WA-NBC lead min"], r["WA-NBC lead max"] = v.mean(), v.min(), v.max()
         r["V(0.1)"] = per[:, list(R).index(0.1)].mean()
         rows.append(r)
-    wt = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True); TAB.mkdir(exist_ok=True)
+    c = curves(load())
+    c.to_csv(OUT / "value_curves.csv", index=False)
+    h = c[c.headline]
+    summ = h.groupby(["period", "model", "family", "calibration", "rule", "r"]).agg(
+        runs=("run", "nunique"), V=("V", "mean"), V_min=("V", "min"), V_max=("V", "max"),
+        V_lead=("V_lead", "mean"), V_lead_min=("V_lead", "min"), V_lead_max=("V_lead", "max"),
+        C_bp=("C_bp", "mean")).reset_index()
+    summ.to_csv(OUT / "value_curves_summary.csv", index=False)
+
+    wt = wanbc_table(h)
     wt.to_csv(OUT / "wanbc.csv", index=False)
+    cu = curves(load("_unmasked"))
+    wanbc_table(cu[cu.headline]).to_csv(OUT / "wanbc_unmasked.csv", index=False)
 
     # LaTeX: main models, CV and holdout side by side
     def cell(r, k):
@@ -113,7 +123,8 @@ def main():
          r"for $r\in[0.01,0.5]$. Weights: the expected-loss cost--loss prior (simple), the same prior without the "
          r"March 2023 USDC event (excl.\ USDC), and the lead-time-aware value under the simple prior (lead). "
          r"Forecasters use their raw exceedance probability; direct classifiers use a Platt recalibration fitted before "
-         r"the evaluation data. CV: 2024 test folds; holdout: 2025-01-15 to 2026-05-06, five eligible events. "
+         r"the evaluation data. For every model, no alert is issued at hours with a 15\,bps breach in the preceding "
+         r"24 hours (the event reset window, where a breach would not be a new onset). CV: 2024 test folds; holdout: 2025-01-15 to 2026-05-06, five eligible events. "
          r"Brackets: range over seeds. 0 = never alerting, 1 = perfect warnings.}",
          r"\label{tab:wanbc}", r"\small", r"\setlength{\tabcolsep}{4pt}",
          r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l rrr rrr@{}}", r"\toprule",
