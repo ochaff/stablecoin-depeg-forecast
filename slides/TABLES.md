@@ -10,9 +10,9 @@ The model is called **SCQF** (formerly ANGEL) in every table listed here.
 
 | Part | Seeds |
 |---|---|
-| Forecast evaluation (Section 5.2: benchmark, DM, VaR/ES, calibration figure) | 6 per trained model: SCQF = the six full-model ablation runs (MLflow 3603, seeds 1000, 1001, 1010, 1011, 1101, 1111); TiDE and TimeXer (spline + GPD head) = seeds 1, 7, 42, 100, 1233, 2026. GARCH, ARIMA, Naive: deterministic, 1 run |
+| Forecast evaluation (Section 5.2: benchmark, DM, VaR/ES, calibration figure) | 6 per trained model: SCQF = the six full-model ablation runs (MLflow 3603, seeds 1000, 1001, 1010, 1011, 1101, 1111; rerun 2026-11-30, run ids in `SL/data/ablation/run_manifest.csv`); TiDE and TimeXer (spline + GPD head) = seeds 1, 7, 42, 100, 1233, 2026. GARCH, ARIMA, Naive: deterministic, 1 run |
 | Ablation | 6 matched seeds per variant (same seeds as above) |
-| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.337 (0.292 without the event-state mask) and belongs in a footnote) |
+| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.335 (0.294 without the event-state mask) and belongs in a footnote) |
 
 ## Forecast evaluation (Section 5.2)
 
@@ -24,19 +24,23 @@ The model is called **SCQF** (formerly ANGEL) in every table listed here.
 | VaR / ES backtests per seed (`tab:var_es_backtests_seeds`) | `S12/benchmark_tables/var_es_backtests/var_es_backtests_seed_summary.tex` | `var_es_backtests_seed_summary.csv`, every seed in `var_es_backtests_per_seed.csv` | `S12/tables/table_var_es_seed_backtests.py` |
 | PIT / VaR / ES calibration figure | `S12/PIT_VAR_ES_calibration_seeds.{png,pdf}` (replaces `PIT_VAR_ES_calibration.png`) | `S12/benchmark_tables/var_es_backtests/pit_var_es_seed_bands.csv` | `S12/tables/figure_pit_var_es_seeds.py` |
 
-Three-seed versions (SCQF 1000/1001/1010; TiDE/TimeXer 1/7/42), kept for reference: `S12/benchmark_tables/seed_benchmark_3seeds/`,
+Three-seed versions (SCQF 1000/1001/1010; TiDE/TimeXer 1/7/42), kept for reference (`var_es_backtests/*_3seeds.*` and
+the `_3seeds` figure were regenerated with the rerun SCQF seeds; `seed_benchmark_3seeds/` was not, as its three seeds
+moved by at most 0.0004 in CRPS): `S12/benchmark_tables/seed_benchmark_3seeds/`,
 `var_es_backtests/*_3seeds.*`, `S12/PIT_VAR_ES_calibration_seeds_3seeds.{png,pdf}`.
 Old single-run tables (superseded, do not cite): `S12/benchmark_tables/full_benchmark/`, `dm_tests/`,
 `var_es_backtests/var_es_backtests_24h_comparison.tex`, `angel_var_es_backtests.tex`.
 
-Key six-seed numbers (all horizons, seed means): SCQF CRPS 0.8253, twCRPS 0.0687; best benchmark TimeXer 1.0279 / 0.0858.
-SCQF vs TimeXer: CRPS -19.7%, twCRPS -19.9%, QL 1% -29.6%, QL 99% -35.7%. SCQF vs GARCH (1-24 h): CRPS -62.7%,
-twCRPS -35.2%. Every DM comparison is significant (24 h twCRPS vs GARCH is the weakest: p = 0.021, CI [-0.037, -0.002];
-24 h twCRPS vs TiDE: 29/36 seed pairs significant). Exceptions to "SCQF best everywhere": TiDE has the lowest QL 1% and
-QL 99% at h = 1; TimeXer the lowest lower-tail twCRPS at h = 24.
+Key six-seed numbers (all horizons, seed means; full-model reruns of 2026-11-30): SCQF CRPS 0.8264, twCRPS 0.0688;
+best benchmark TimeXer 1.0279 / 0.0858. SCQF vs TimeXer: CRPS -19.6%, twCRPS -19.7%, QL 1% -29.4%, QL 99% -36.1%.
+SCQF vs GARCH (1-24 h): CRPS -62.7%, twCRPS -35.1%. Every DM comparison is significant (24 h twCRPS vs GARCH is the
+weakest: p = 0.023, CI [-0.037, -0.001]; 24 h twCRPS vs TiDE: 28/36 seed pairs significant). Exceptions to "SCQF best
+everywhere": TiDE has the lowest QL 1% and QL 99% at h = 1; TimeXer the lowest lower-tail twCRPS at h = 24.
+Before the rerun: CRPS 0.8253, twCRPS 0.0687.
 
 VaR / ES (six seeds): SCQF is not rejected at 0.5% for nearly all seeds; the 12 h lower tail at 1% is under-covered for
-every seed (17-21 breaches vs 9.5 expected); at 24 h / 1% two of six seeds are rejected per tail. TiDE and GARCH are
+every seed (17-21 breaches vs 9.5 expected; VaR rejected for 6/6, ES for 4/6); at 24 h / 1% one of six seeds is
+rejected per tail (VaR). TiDE and GARCH are
 rejected in every cell, TimeXer in most (strong seed dependence: 5-90 breaches at 12 h / 0.5% lower).
 
 ## Ablation
@@ -56,6 +60,15 @@ are near-complements.
 Training settings (from the hyper-parameters stored in the run checkpoints; `scripts/run_ablations.sh` reproduces
 them): batch 20 and `n_cheb` 5 for the full model and every variant, except batch 200 for no sparsity, no liquidity
 shape and price only. The command lines in `ablations.out` (batch 15, `n_cheb` 6) do not describe these runs.
+The full-model runs were rerun on 2026-11-30 with these settings (run ids `4bb6672d` 1011, `7fb8ff9b` 1101,
+`8e4ad0a1` 1001, `37260ec2` 1111, `1a3b8dd5` 1000, `70ca1032` 1010) and replace the earlier six (`8318c982`,
+`66c62a85`, `ed7cbb7b`, `8607d400`, `9b530a5c`, `19b62fe7`, still in MLflow under the same run names). Five seeds
+reproduce the earlier runs to within 0.0004 in CRPS; seed 1101 does not (0.8231 -> 0.8295): training is not
+deterministic on the GPU and early stopping can pick a different epoch. Because the full model is the reference,
+every percentage, interval and "seeds below full" count of the ablation and stress tables was recomputed; the
+holdout exceedance probabilities `ANGEL_full_seed_*` in `lightning_logs/holdout_exceedance_eval/scores.parquet`
+(also used by the holdout SCQF row of `tab:wanbc`) were replaced. `cv_forecaster_exceedance.py --reference_run`
+still points to the earlier seed-1000 run (hyper-parameters only; identical settings).
 Core features uses the runs pinned in `SL/compute_ablation_core.py` (`3e49afc3`, `898fc9b9`, `58fa8f60`, `19eca16f`,
 `50be42f5`, `1ca0945d`); a later repeat under the same run names with batch 15 / `n_cheb` 6 is not used.
 
@@ -63,13 +76,14 @@ Rebuild after adding or changing a variant: `ANGEL_ablation_analysis.ipynb` (or,
 `SL/compute_ablation_core.py`) -> `SL/compute_ablation_ew.py` -> `SL/compute_ablation_table.py`,
 `SL/compute_ablation_stress.py`, `SL/compute_value_curves.py`.
 
-Key numbers, core features vs full (% change, 95% joint interval): CRPS -0.1 [-0.7, 0.6], twCRPS -0.6 [-2.4, 1.3],
-QL 1% +0.7 [-3.6, 5.6], QL 99% -1.2 [-6.1, 3.6]; stressed origins QL 1% / QL 99% -6.1 / -6.3 (intervals include 0);
-holdout WA-NBC simple 0.327 (full 0.337), AUC 0.810 (full 0.798), 3 of 5 events on every seed. No liquidity shape:
-CRPS +2.6, QL 1% +11.2, QL 99% +10.0 (all significant); WA-NBC 0.219 (price only 0.219, no sparsity 0.205).
+Key numbers, core features vs full (% change, 95% joint interval): CRPS -0.2 [-0.8, 0.4], twCRPS -0.8 [-3.0, 1.2],
+QL 1% +0.4 [-4.1, 5.1], QL 99% -0.5 [-4.4, 3.8]; stressed origins QL 1% / QL 99% -7.4 / -4.4 (intervals include 0);
+holdout WA-NBC simple 0.327 (full 0.335), AUC 0.810 (full 0.803), full and core catch 3 of 5 events on every seed.
+No liquidity shape: CRPS +2.5 [1.5, 3.5], QL 1% +10.8 [4.5, 18.4], QL 99% +10.8 [2.5, 17.4]; stressed origins
+QL 1% +15.3, QL 99% +28.0 (significant); WA-NBC 0.219 (price only 0.219, no sparsity 0.205). Price only: QL 1%
++17.6, QL 99% +7.0 [0.9, 12.7] (significant since the rerun). Gaussian output's CRPS +0.4 is no longer significant.
 Panel B uses the event-state mask (see the early-warning section); without it (`ablation_policy_grid_unmasked.csv`,
-`auc_unmasked` in `ablation_ranking.csv`) full / core / no liquidity shape / price only are 0.292 / 0.270 / 0.165 /
-0.163.
+`auc_unmasked` in `ablation_ranking.csv`) full is 0.294.
 
 Early warning in the ablation table is evaluated on the holdout only (5 eligible events); the CV folds were not
 rerun for the ablation variants. Exception: the CV pool experiment (`lightning_logs/earlywarning_pool_15bps_2026-11-19`)

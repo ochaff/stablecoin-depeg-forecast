@@ -10,51 +10,51 @@
 \midrule
 Ablation & CRPS & twCRPS & twCRPS$_{\mathrm{low}}$ & twCRPS$_{\mathrm{high}}$ & QL$_{1\%}$ & QL$_{99\%}$ \\
 \midrule
-Full SCQF & 0.8253 & 0.0687 & 0.0124 & 0.0563 & 0.0708 & 0.0659 \\
- & {\scriptsize (0.0015)} & {\scriptsize (0.0004)} & {\scriptsize (0.0003)} & {\scriptsize (0.0005)} & {\scriptsize (0.0008)} & {\scriptsize (0.0026)} \\
+Full SCQF & 0.8264 & 0.0688 & 0.0124 & 0.0564 & 0.0710 & 0.0654 \\
+ & {\scriptsize (0.0019)} & {\scriptsize (0.0005)} & {\scriptsize (0.0003)} & {\scriptsize (0.0005)} & {\scriptsize (0.0007)} & {\scriptsize (0.0018)} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Loss and distributional head}} \\
-\quad CRPS loss only & $-$0.1 & $-$0.1 & $+$0.4 & $-$0.2 & $-$0.9 & $-$0.6 \\
- & {\scriptsize [$-$0.3, 0.1]} & {\scriptsize [$-$1.0, 0.5]} & {\scriptsize [$-$0.5, 2.2]} & {\scriptsize [$-$1.5, 0.6]} & {\scriptsize [$-$2.7, 0.9]} & {\scriptsize [$-$2.3, 1.3]} \\
-\quad No GPD tails & $+$0.5 & $-$0.2 & $-$0.5 & $-$0.1 & $\mathbf{+57.0}$ & $\mathbf{+58.4}$ \\
- & {\scriptsize [$-$0.0, 0.9]} & {\scriptsize [$-$2.4, 1.4]} & {\scriptsize [$-$2.8, 0.7]} & {\scriptsize [$-$2.9, 1.8]} & {\scriptsize [36.1, 77.2]} & {\scriptsize [37.0, 77.4]} \\
-\quad Gaussian output & $\mathbf{+0.5}$ & $+$0.4 & $+$0.1 & $+$0.4 & $\mathbf{+40.0}$ & $\mathbf{+30.0}$ \\
- & {\scriptsize [0.1, 1.0]} & {\scriptsize [$-$1.1, 1.7]} & {\scriptsize [$-$3.7, 2.6]} & {\scriptsize [$-$1.3, 2.0]} & {\scriptsize [24.5, 55.3]} & {\scriptsize [13.4, 43.1]} \\
+\quad CRPS loss only & $-$0.2 & $-$0.3 & $+$0.2 & $-$0.4 & $-$1.2 & $+$0.2 \\
+ & {\scriptsize [$-$0.6, 0.1]} & {\scriptsize [$-$1.4, 0.4]} & {\scriptsize [$-$1.1, 2.3]} & {\scriptsize [$-$2.0, 0.5]} & {\scriptsize [$-$3.2, 1.0]} & {\scriptsize [$-$1.8, 3.1]} \\
+\quad No GPD tails & $+$0.3 & $-$0.4 & $-$0.7 & $-$0.4 & $\mathbf{+56.5}$ & $\mathbf{+59.6}$ \\
+ & {\scriptsize [$-$0.2, 0.8]} & {\scriptsize [$-$2.8, 1.2]} & {\scriptsize [$-$3.2, 0.7]} & {\scriptsize [$-$3.4, 1.6]} & {\scriptsize [36.1, 76.5]} & {\scriptsize [37.9, 79.5]} \\
+\quad Gaussian output & $+$0.4 & $+$0.1 & $-$0.1 & $+$0.2 & $\mathbf{+39.6}$ & $\mathbf{+31.0}$ \\
+ & {\scriptsize [$-$0.1, 0.9]} & {\scriptsize [$-$1.1, 1.1]} & {\scriptsize [$-$4.0, 2.6]} & {\scriptsize [$-$1.5, 1.4]} & {\scriptsize [24.4, 54.7]} & {\scriptsize [14.0, 44.6]} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Input features}} \\
-\quad No sparsity & $\mathbf{+2.8}$ & $+$1.7 & $+$0.1 & $+$2.1 & $\mathbf{+17.5}$ & $+$5.5 \\
- & {\scriptsize [1.8, 3.9]} & {\scriptsize [$-$0.3, 3.3]} & {\scriptsize [$-$2.6, 3.4]} & {\scriptsize [$-$0.5, 4.0]} & {\scriptsize [7.7, 28.8]} & {\scriptsize [$-$2.1, 13.5]} \\
-\quad Core features & $-$0.1 & $-$0.6 & $-$1.3 & $-$0.4 & $+$0.7 & $-$1.2 \\
- & {\scriptsize [$-$0.7, 0.6]} & {\scriptsize [$-$2.4, 1.3]} & {\scriptsize [$-$4.5, 2.3]} & {\scriptsize [$-$2.5, 1.9]} & {\scriptsize [$-$3.6, 5.6]} & {\scriptsize [$-$6.1, 3.6]} \\
-\quad No liquidity shape & $\mathbf{+2.6}$ & $+$1.2 & $+$0.6 & $+$1.4 & $\mathbf{+11.2}$ & $\mathbf{+10.0}$ \\
- & {\scriptsize [1.6, 3.7]} & {\scriptsize [$-$0.7, 2.9]} & {\scriptsize [$-$2.0, 4.4]} & {\scriptsize [$-$1.2, 3.4]} & {\scriptsize [4.6, 19.0]} & {\scriptsize [2.0, 16.2]} \\
-\quad Price only & $\mathbf{+2.9}$ & $+$1.6 & $+$0.2 & $+$1.9 & $\mathbf{+18.0}$ & $+$6.2 \\
- & {\scriptsize [1.9, 4.0]} & {\scriptsize [$-$0.5, 3.2]} & {\scriptsize [$-$2.3, 3.3]} & {\scriptsize [$-$0.6, 4.1]} & {\scriptsize [8.0, 29.1]} & {\scriptsize [$-$0.1, 12.1]} \\
+\quad No sparsity & $\mathbf{+2.7}$ & $+$1.5 & $-$0.0 & $+$1.8 & $\mathbf{+17.1}$ & $+$6.3 \\
+ & {\scriptsize [1.7, 3.8]} & {\scriptsize [$-$0.5, 2.9]} & {\scriptsize [$-$3.0, 3.4]} & {\scriptsize [$-$0.7, 3.4]} & {\scriptsize [7.7, 28.0]} & {\scriptsize [$-$0.8, 14.1]} \\
+\quad Core features & $-$0.2 & $-$0.8 & $-$1.5 & $-$0.6 & $+$0.4 & $-$0.5 \\
+ & {\scriptsize [$-$0.8, 0.4]} & {\scriptsize [$-$3.0, 1.2]} & {\scriptsize [$-$4.8, 2.3]} & {\scriptsize [$-$3.1, 1.8]} & {\scriptsize [$-$4.1, 5.1]} & {\scriptsize [$-$4.4, 3.8]} \\
+\quad No liquidity shape & $\mathbf{+2.5}$ & $+$1.0 & $+$0.5 & $+$1.1 & $\mathbf{+10.8}$ & $\mathbf{+10.8}$ \\
+ & {\scriptsize [1.5, 3.5]} & {\scriptsize [$-$1.0, 2.5]} & {\scriptsize [$-$2.4, 4.3]} & {\scriptsize [$-$1.4, 3.0]} & {\scriptsize [4.5, 18.4]} & {\scriptsize [2.5, 17.4]} \\
+\quad Price only & $\mathbf{+2.8}$ & $+$1.3 & $+$0.1 & $+$1.6 & $\mathbf{+17.6}$ & $\mathbf{+7.0}$ \\
+ & {\scriptsize [1.8, 3.9]} & {\scriptsize [$-$0.7, 3.0]} & {\scriptsize [$-$2.8, 3.3]} & {\scriptsize [$-$0.8, 3.5]} & {\scriptsize [8.1, 28.1]} & {\scriptsize [0.9, 12.7]} \\
 \midrule
 \multicolumn{7}{@{}l}{\textbf{B. Early warning, holdout}} \\
 \midrule
 Ablation & Events $\uparrow$ & FA/mo.\ $\downarrow$ & $V_{0.1}$ $\uparrow$ & WA-NBC simple $\uparrow$ & WA-NBC LP $\uparrow$ & AUC $\uparrow$ \\
 \midrule
-Full SCQF & 2.8 & 0.50 & 0.39 & 0.337 & 0.447 & 0.798 \\
- & {\scriptsize (2--3)} & {\scriptsize [0.39, 0.58]} & {\scriptsize [0.22, 0.47]} &  &  & {\scriptsize [0.793, 0.807]} \\
+Full SCQF & 3.0 & 0.49 & 0.43 & 0.335 & 0.439 & 0.803 \\
+ & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.58]} & {\scriptsize [0.40, 0.47]} &  &  & {\scriptsize [0.793, 0.817]} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Loss and distributional head}} \\
 \quad CRPS loss only & 3.0 & 0.53 & 0.42 & 0.333 & 0.428 & 0.800 \\
- & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.64]} & {\scriptsize [0.38, 0.47]} & {\scriptsize (5/6)} & {\scriptsize (5/6)} & {\scriptsize [0.795, 0.808]} \\
+ & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.64]} & {\scriptsize [0.38, 0.47]} & {\scriptsize (5/6)} & {\scriptsize (4/6)} & {\scriptsize [0.795, 0.808]} \\
 \quad No GPD tails & 2.8 & 0.51 & 0.39 & 0.316 & 0.430 & 0.608 \\
- & {\scriptsize (2--3)} & {\scriptsize [0.39, 0.84]} & {\scriptsize [0.24, 0.47]} & {\scriptsize (5/6)} & {\scriptsize (5/6)} & {\scriptsize [0.562, 0.692]} \\
+ & {\scriptsize (2--3)} & {\scriptsize [0.39, 0.84]} & {\scriptsize [0.24, 0.47]} & {\scriptsize (4/6)} & {\scriptsize (5/6)} & {\scriptsize [0.562, 0.692]} \\
 \quad Gaussian output & 3.0 & 0.43 & 0.45 & 0.338 & 0.427 & 0.680 \\
- & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.51]} & {\scriptsize [0.42, 0.47]} & {\scriptsize (3/6)} & {\scriptsize (5/6)} & {\scriptsize [0.636, 0.726]} \\
+ & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.51]} & {\scriptsize [0.42, 0.47]} & {\scriptsize (3/6)} & {\scriptsize (4/6)} & {\scriptsize [0.636, 0.726]} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Input features}} \\
 \quad No sparsity & 1.8 & 0.47 & 0.20 & 0.205 & 0.394 & 0.753 \\
  & {\scriptsize (1--3)} & {\scriptsize [0.45, 0.51]} & {\scriptsize [0.02, 0.44]} & {\scriptsize (6/6)} & {\scriptsize (6/6)} & {\scriptsize [0.733, 0.767]} \\
 \quad Core features & 3.0 & 0.42 & 0.46 & 0.327 & 0.422 & 0.810 \\
- & {\scriptsize (3--3)} & {\scriptsize [0.32, 0.58]} & {\scriptsize [0.40, 0.49]} & {\scriptsize (5/6)} & {\scriptsize (5/6)} & {\scriptsize [0.790, 0.840]} \\
+ & {\scriptsize (3--3)} & {\scriptsize [0.32, 0.58]} & {\scriptsize [0.40, 0.49]} & {\scriptsize (5/6)} & {\scriptsize (4/6)} & {\scriptsize [0.790, 0.840]} \\
 \quad No liquidity shape & 1.7 & 0.50 & 0.16 & 0.219 & 0.421 & 0.767 \\
- & {\scriptsize (1--2)} & {\scriptsize [0.45, 0.58]} & {\scriptsize [0.02, 0.24]} & {\scriptsize (6/6)} & {\scriptsize (6/6)} & {\scriptsize [0.709, 0.815]} \\
+ & {\scriptsize (1--2)} & {\scriptsize [0.45, 0.58]} & {\scriptsize [0.02, 0.24]} & {\scriptsize (6/6)} & {\scriptsize (5/6)} & {\scriptsize [0.709, 0.815]} \\
 \quad Price only & 1.8 & 0.49 & 0.20 & 0.219 & 0.405 & 0.771 \\
- & {\scriptsize (1--3)} & {\scriptsize [0.39, 0.58]} & {\scriptsize [0.00, 0.47]} & {\scriptsize (5/6)} & {\scriptsize (5/6)} & {\scriptsize [0.739, 0.795]} \\
+ & {\scriptsize (1--3)} & {\scriptsize [0.39, 0.58]} & {\scriptsize [0.00, 0.47]} & {\scriptsize (5/6)} & {\scriptsize (4/6)} & {\scriptsize [0.739, 0.795]} \\
 \bottomrule
 \end{tabular*}
 \end{table}
