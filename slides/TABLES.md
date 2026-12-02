@@ -50,8 +50,10 @@ rejected in every cell, TimeXer in most (strong seed dependence: 5-90 breaches a
 | SCQF ablation (`tab:scqf_ablation`): A. forecast losses, B. holdout early warning | `SL/tables/scqf_ablation.tex` | `SL/data/ablation/scqf_ablation_table.csv`, per seed `scqf_ablation_early_warning_seeds.csv` | `SL/compute_ablation_table.py` (early-warning inputs from `SL/compute_ablation_ew.py`) |
 | Ablations in calm vs stressed origins (`tab:scqf_ablation_stress`) and figure | `SL/tables/scqf_ablation_stress.tex`; figure `SL/figures/scqf_ablation_stress.{png,pdf}` | `SL/data/ablation/scqf_ablation_stress.csv` (all six metrics; calm / stressed / all origins; CIs; seeds worse than full) | `SL/compute_ablation_stress.py` |
 
-Variants (six seeds each, MLflow experiment 3603, listed in `SL/data/ablation/run_manifest.csv`): CRPS loss only,
-no GPD tails, Gaussian output (loss and head); no sparsity, core features, no liquidity shape, price only (inputs).
+Variants (six seeds each, MLflow experiment 3603, listed in `SL/data/ablation/run_manifest.csv`): three groups —
+*Probabilistic head*: CRPS loss only, no GPD tails, Gaussian output;
+*Architecture*: no sparsity (dense attention), patch encoder (non-overlapping 12 h patches + 2-layer self-attention, no TCN);
+*Feature set*: core features, no liquidity shape, price only.
 Core features keeps the Uniswap v3 liquidity-curve block and the peg deviation (63 of 98 inputs;
 `preprocessed_datasets/dataset_alpha_0.1_core.parquet`, the `core` preset of `early_warning/cv.py`); no liquidity
 shape removes 59 of those 63 columns (it keeps `tvlUSD_100/500`, `swap_size_imbalance`, `depeg_bps`), so the two
@@ -82,6 +84,14 @@ holdout WA-NBC simple 0.327 (full 0.335), AUC 0.810 (full 0.803), full and core 
 No liquidity shape: CRPS +2.5 [1.5, 3.5], QL 1% +10.8 [4.5, 18.4], QL 99% +10.8 [2.5, 17.4]; stressed origins
 QL 1% +15.3, QL 99% +28.0 (significant); WA-NBC 0.219 (price only 0.219, no sparsity 0.205). Price only: QL 1%
 +17.6, QL 99% +7.0 [0.9, 12.7] (significant since the rerun). Gaussian output's CRPS +0.4 is no longer significant.
+Patch encoder vs full (% change, 95% joint interval): CRPS +0.7 [-0.6, 2.0], twCRPS +0.5 [-2.1, 3.7], QL 1% -4.0
+[-10.8, 3.7], QL 99% +3.6 [-1.3, 9.1]; no metric significant. Holdout WA-NBC LP 0.293 (full 0.422, 6/6 seeds worse),
+AUC 0.844 (full 0.788) — better discrimination but substantially worse decision value; mean AUVC 0.167 vs 0.212.
+Seed sensitivity: CRPS SD 0.0071 vs 0.0019 (full, 3.8×); twCRPS SD 0.000593 vs 0.000547 (comparable). The
+sensitivity is concentrated in the CRPS body and in decision metrics: AUVC SD 0.044 vs 0.027 (full), WA-NBC LP SD
+0.070 vs 0.020 — roughly 3–4× on holdout value, suggesting the patch encoder's attention heads are more sensitive to
+random initialisation in the stress-regime tail than the dilated TCN.
+Patch encoder run ids: `0505d547` 1011, `db76c494` 1101, `35a789bf` 1001, `021de2a4` 1111, `de1559e0` 1000, `0a3ef776` 1010.
 Panel B uses the event-state mask (see the early-warning section); without it (`ablation_policy_grid_unmasked.csv`,
 `auc_unmasked` in `ablation_ranking.csv`) full is 0.294.
 
@@ -96,6 +106,11 @@ The manuscript currently contains an older hand-edited version (`tab:ablation`);
 `stablecoin-depeg-forecast/comparison_nn_vs_arima/angel_ablation_study/ablation_table_manuscript.tex`. Use
 `SL/tables/scqf_ablation.tex` instead. The older calm/stressed table without intervals
 (`angel_ablation_study/stress_vs_calm.tex`) is superseded by `SL/tables/scqf_ablation_stress.tex`.
+The working generated table with 3 sub-groups (probabilistic head / architecture / feature set) and patch encoder is
+`stablecoin-depeg-forecast/comparison_nn_vs_arima/angel_ablation_study/ablation_paper_table.tex`; generator is
+`stablecoin-depeg-forecast/tables/angel_ablation_paper_table.py`. Underlying data for patch encoder:
+`horizon_metrics.csv`, `summary_long.csv`, `test_loss_paths.parquet`, `loss_path_block_bootstrap.csv`,
+`early_warning/ablation_ew_seeds.csv` updated 2026-12-02 by `add_patch_encoder.py`.
 
 ## Early warning: value and WA-NBC
 
