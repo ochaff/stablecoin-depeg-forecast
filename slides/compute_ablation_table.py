@@ -25,10 +25,10 @@ TAB = S / "tables"
 HPM = 730.5
 # "CRPS loss only" (crps_only) was dropped from the paper: the full model's loss is already 70% CRPS.
 ORDER = [("full", "Full SCQF"), ("no_gpd", "No GPD tails"),
-         ("gaussian", "Gaussian output"), ("no_sparsity", "No sparsity"), ("core_features", "Core features"),
-         ("no_liq_shape", "No liquidity shape"),
+         ("gaussian", "Gaussian output"), ("no_sparsity", "No sparsity"), ("patch_encoder", "Patch encoder"),
+         ("core_features", "Core features"), ("no_liq_shape", "No liquidity shape"),
          ("price_only", "Price only")]
-GROUP = {"no_gpd": "Distributional head", "no_sparsity": "Input features"}
+GROUP = {"no_gpd": "Distributional head", "no_sparsity": "Architecture", "core_features": "Input features"}
 FC = [("CRPS", "CRPS"), ("twCRPS", "twCRPS"), ("twCRPS low", r"twCRPS$_{\mathrm{low}}$"),
       ("twCRPS high", r"twCRPS$_{\mathrm{high}}$"), ("QL 1%", r"QL$_{1\%}$"), ("QL 99%", r"QL$_{99\%}$")]
 PRIORS = {"WA-NBC simple": "simple: expected loss", "WA-NBC LP": "LP prior"}

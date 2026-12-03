@@ -31,7 +31,9 @@ from early_warning.events import build_target  # noqa: E402
 
 OUT = REPO / "slides/data/ablation"
 VARIANT = {"full": "Full SCQF", "crps_only": "CRPS loss only", "no_gpd": "No GPD tails", "gaussian": "Gaussian output",
-           "no_sparsity": "No sparsity", "core_features": "Core features", "no_liq_shape": "No liquidity shape", "price_only": "Price only"}
+           "no_sparsity": "No sparsity", "no_fusion": "No fusion layer", "linear_fusion": "Linear fusion",
+           "patch_encoder": "Patch encoder",
+           "core_features": "Core features", "no_liq_shape": "No liquidity shape", "price_only": "Price only"}
 
 
 def job(col):

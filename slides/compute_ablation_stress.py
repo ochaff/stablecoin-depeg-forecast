@@ -27,7 +27,9 @@ PATHS = REPO / "comparison_nn_vs_arima/angel_ablation_study/test_loss_paths.parq
 OUT, TAB, FIG = S / "data/ablation", S / "tables", S / "figures"
 # "CRPS loss only" (crps_only) was dropped from the paper: the full model's loss is already 70% CRPS.
 ORDER = [("no_gpd", "No GPD tails"), ("gaussian", "Gaussian output"),
-         ("no_sparsity", "No sparsity"), ("patch_encoder", "Patch encoder"),
+         ("no_sparsity", "No sparsity"), ("no_fusion", "No fusion layer"),
+         ("linear_fusion", "Linear fusion"),
+         ("patch_encoder", "Patch encoder"),
          ("core_features", "Core features"),
          ("no_liq_shape", "No liquidity shape"), ("price_only", "Price only")]
 GROUP = {"no_gpd": "Distributional head", "no_sparsity": "Architecture",
@@ -83,6 +85,8 @@ def compute():
         rows += [dict(variant="full", model="Full SCQF", regime=regime, metric=k, n_origins=int(m.sum()),
                       n_seeds=nS, full_mean=base_pt[j] / m.sum()) for j, k in enumerate(METRICS)]
         for v, name in ORDER:
+            if any((v, s) not in arr for s in seeds):
+                continue  # skip variants whose runs are not yet available
             diff = np.stack([arr[(v, s)] for s in seeds], 1) - full
             pt = 100 * (diff * w).sum(0).mean(0) / base_pt
             bt = 100 * joint(boot_sum(diff * w)) / base_bt
@@ -131,6 +135,8 @@ def main():
          "Full SCQF & " + " & ".join(f"{idx.loc[('full', r, x), 'full_mean']:.4f}"
                                       for r in ("calm", "stressed") for x in SHOW) + r" \\"]
     for v, name in ORDER:
+        if v not in idx.index.get_level_values(0):
+            continue  # variant not yet computed, skip
         if v in GROUP:
             L += [r"\addlinespace[2pt]", rf"\multicolumn{{{2 * k + 1}}}{{@{{}}l}}{{\textit{{{GROUP[v]}}}}} \\"]
         cells, cis = [], []
@@ -148,19 +154,20 @@ def main():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    avail = [(v, nm) for v, nm in ORDER if v in idx.index.get_level_values(0)]
     col = {"calm": "#2a78b5", "stressed": "#c8553d"}
     fig, axes = plt.subplots(1, len(SHOW), figsize=(11, 4.4), sharey=True)
-    y = np.arange(len(ORDER))[::-1]
+    y = np.arange(len(avail))[::-1]
     for ax, x in zip(axes, SHOW):
         for off, r in ((0.17, "calm"), (-0.17, "stressed")):
-            q = idx.loc[[(v, r, x) for v, _ in ORDER]]
+            q = idx.loc[[(v, r, x) for v, _ in avail]]
             ax.errorbar(q.pct, y + off, xerr=[q.pct - q.ci95_low, q.ci95_high - q.pct], fmt="o", ms=5, lw=1.5,
                         color=col[r], capsize=2, label=r.capitalize())
         ax.axvline(0, color="0.4", lw=0.8)
         ax.set_title(x, fontsize=10)
         ax.set_xlabel("% change vs full SCQF")
         ax.grid(axis="x", alpha=0.25)
-    axes[0].set_yticks(y, [nm for _, nm in ORDER])
+    axes[0].set_yticks(y, [nm for _, nm in avail])
     h, lab = axes[0].get_legend_handles_labels()
     fig.legend(h, [f"Calm ({nc:,} origins)", f"Stressed ({ns:,} origins)"], frameon=False, fontsize=9,
                loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.0))
