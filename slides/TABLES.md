@@ -12,7 +12,7 @@ The model is called **SCQF** (formerly ANGEL) in every table listed here.
 |---|---|
 | Forecast evaluation (Section 5.2: benchmark, DM, VaR/ES, calibration figure) | 6 per trained model: SCQF = the six full-model ablation runs (MLflow 3603, seeds 1000, 1001, 1010, 1011, 1101, 1111; rerun 2026-11-30, run ids in `SL/data/ablation/run_manifest.csv`); TiDE and TimeXer (spline + GPD head) = seeds 1, 7, 42, 100, 1233, 2026. GARCH, ARIMA, Naive: deterministic, 1 run |
 | Ablation | 6 matched seeds per variant (same seeds as above) |
-| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.335 (0.294 without the event-state mask) and belongs in a footnote) |
+| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.384 (0.358 without the event-state mask) and belongs in a footnote) |
 
 ## Forecast evaluation (Section 5.2)
 
@@ -80,27 +80,31 @@ Rebuild after adding or changing a variant: `ANGEL_ablation_analysis.ipynb` (or,
 
 Key numbers, core features vs full (% change, 95% joint interval): CRPS -0.2 [-0.8, 0.4], twCRPS -0.8 [-3.0, 1.2],
 QL 1% +0.4 [-4.1, 5.1], QL 99% -0.5 [-4.4, 3.8]; stressed origins QL 1% / QL 99% -7.4 / -4.4 (intervals include 0);
-holdout WA-NBC simple 0.327 (full 0.335), AUC 0.810 (full 0.803), full and core catch 3 of 5 events on every seed.
+holdout WA-NBC simple 0.375 (full 0.384), AUC 0.810 (full 0.803), full and core catch 3 of 5 events on every seed.
 No liquidity shape: CRPS +2.5 [1.5, 3.5], QL 1% +10.8 [4.5, 18.4], QL 99% +10.8 [2.5, 17.4]; stressed origins
-QL 1% +15.3, QL 99% +28.0 (significant); WA-NBC 0.219 (price only 0.219, no sparsity 0.205). Price only: QL 1%
+QL 1% +15.3, QL 99% +28.0 (significant); WA-NBC 0.282 (price only 0.278, no sparsity 0.262). Price only: QL 1%
 +17.6, QL 99% +7.0 [0.9, 12.7] (significant since the rerun). Gaussian output's CRPS +0.4 is no longer significant.
 Patch encoder vs full (% change, 95% joint interval): CRPS +0.7 [-0.6, 2.0], twCRPS +0.5 [-2.1, 3.7], QL 1% -4.0
-[-10.8, 3.7], QL 99% +3.6 [-1.3, 9.1]; no metric significant. Holdout WA-NBC LP 0.293 (full 0.422, 6/6 seeds worse),
-AUC 0.844 (full 0.788) — better discrimination but substantially worse decision value; mean AUVC 0.167 vs 0.212.
+[-10.8, 3.7], QL 99% +3.6 [-1.3, 9.1]; no metric significant. In `tab:scqf_ablation` (event-state mask): holdout
+WA-NBC simple 0.267 (full 0.384, 6/6 seeds below), AUC 0.855 (full 0.803) — the best discrimination of any variant
+but much worse decision value (its exceedance probabilities are too sharp at short horizons: h = 1 VaR 1% coverage
+0.30x lower / 0.39x upper). Unmasked, from `tables/angel_ablation_paper_table.py`: WA-NBC LP 0.293 (full 0.422),
+AUC 0.844 (full 0.788), mean AUVC 0.167 vs 0.212.
 Seed sensitivity: CRPS SD 0.0071 vs 0.0019 (full, 3.8×); twCRPS SD 0.000593 vs 0.000547 (comparable). The
 sensitivity is concentrated in the CRPS body and in decision metrics: AUVC SD 0.044 vs 0.027 (full), WA-NBC LP SD
 0.070 vs 0.020 — roughly 3–4× on holdout value, suggesting the patch encoder's attention heads are more sensitive to
 random initialisation in the stress-regime tail than the dilated TCN.
 Patch encoder run ids: `0505d547` 1011, `db76c494` 1101, `35a789bf` 1001, `021de2a4` 1111, `de1559e0` 1000, `0a3ef776` 1010.
 Panel B uses the event-state mask (see the early-warning section); without it (`ablation_policy_grid_unmasked.csv`,
-`auc_unmasked` in `ablation_ranking.csv`) full is 0.294.
+`auc_unmasked` in `ablation_ranking.csv`) full is 0.358.
 
 Early warning in the ablation table is evaluated on the holdout only (5 eligible events); the CV folds were not
 rerun for the ablation variants. Exception: the CV pool experiment (`lightning_logs/earlywarning_pool_15bps_2026-11-19`)
 has core-feature runs with the full-model settings (`fc_core_seed{1233,7,42}`). Scored like the paper's CV row,
 CV WA-NBC simple is 0.328 [0.279, 0.378] for core vs 0.322 [0.280, 0.354] for full, and 0.341 [0.325, 0.364] for
 price only (`fc_price_only_seed{1233,7,42}`, batch 20, not 200 as in the holdout ablation). These three are without the
-event-state mask and are not in a paper table.
+event-state mask, use the cost-loss prior before the 2026-12-07 change (hourly-close L, see below), were not rerun and
+are not in a paper table.
 
 The manuscript currently contains an older hand-edited version (`tab:ablation`); a standalone copy is in
 `stablecoin-depeg-forecast/comparison_nn_vs_arima/angel_ablation_study/ablation_table_manuscript.tex`. Use
@@ -118,12 +122,25 @@ The working generated table with 3 sub-groups (probabilistic head / architecture
 |---|---|---|---|
 | WA-NBC of every model, CV and holdout (`tab:wanbc`) | `SL/tables/wanbc.tex` | `SL/data/paper/wanbc.csv` (also LP prior, V(0.1), seed ranges) | `SL/compute_value_curves.py` |
 | Value curves (standard and lead-time-aware), for plotting | n/a (figure to be drawn) | `SL/data/paper/value_curves.csv` (every run), `value_curves_summary.csv` (mean / min / max over seeds) | same |
-| Cost-loss prior (weights of WA-NBC) | n/a | `SL/data/simple_cost_loss_weights.csv` | `SL/compute_simple_cost_loss_prior.py` |
+| Decision curves V(r), 2024 CV and holdout, with the cost-loss weights (SCQF, TimeXer, Kumo, GARCH-t) | `SL/figures/paper/warning_decision_curves.{png,pdf}` | `SL/data/paper/value_curves_summary.csv`, `SL/data/simple_cost_loss_weights.csv` | `SL/figure_decision_curves.py` |
+| Cost-loss prior (weights of WA-NBC) | n/a | `SL/data/simple_cost_loss_weights.csv`; inputs `SL/data/cost_loss_sims.csv` (events), `SL/data/event_swaps.parquet` (swap prices in the event windows) | `SL/compute_simple_cost_loss_prior.py`; swaps from `SL/fetch_event_swaps.py` (Uniswap V3 subgraph, needs `GRAPH_API_KEY`) |
 
 Upstream of these: `SL/compute_results.py` (`cv`, `holdout`, `policy` stages) and `SL/compute_calibrated.py`
 (`SL/data/calibrated_policy_grid.csv`). Rebuild order: `compute_results.py {cv,holdout,policy}` ->
-`compute_calibrated.py` -> `compute_ablation_ew.py` -> `compute_value_curves.py`, `compute_ablation_table.py`
-(about 10 min in total).
+`compute_calibrated.py` -> `compute_simple_cost_loss_prior.py` -> `compute_ablation_ew.py` ->
+`compute_value_curves.py`, `figure_decision_curves.py`, `compute_ablation_table.py` (about 10 min in total).
+
+**Loss L of the cost-loss prior (changed 2026-12-07).** r = c / E[L], with L the loss a timely warning avoids on each
+of the 35 pool 15 bp onsets before the holdout. L was the peak |deviation| of the pool's *hourly close* in the onset
+hour and the 24 h after it, which misses intra-hour extremes. It is now the peak of the pool's *minute close* (price
+after the last swap of each minute, from the swaps of the event windows; the swaps' last price of each hour equals
+the panel's hourly close exactly). Not the hourly high/low or single swaps: on the 0.01% pool these are set by swaps
+through empty ticks that are arbitraged back within the minute (lows of 0.12-0.6, single-swap peaks up to 71,000 bp);
+requiring the deviation to hold for two consecutive minutes changes mean L only from 73.0 to 67.6 bp. Mean L 58.9 ->
+73.0 bp (excl. USDC 2023-03 23.2 -> 30.1), median 17.1 -> 20.5; the mean rises mostly through USDC 2023-03
+(1,274 -> 1,533 bp) and 2022-11 (141 -> 277). Mean r under the prior 0.126 -> 0.103. Every WA-NBC simple value was
+recomputed; the LP prior (vault PnL, not the peak) is unchanged. Rankings are unchanged except on the holdout, where
+TimeXer passes Kumo (2nd / 3rd) and TiDE passes GARCH-t (4th / 5th); Kumo is the only model whose WA-NBC falls.
 
 **Event-state mask (all early-warning numbers since 2026-11-30).** For every model, and for the ablation variants,
 no alert is issued at an hour where |d| >= 15 bp at any hour in [t-23, t]. The paper's argument: the task is to warn
@@ -138,12 +155,15 @@ computed on the unmasked scores. The mask was chosen after seeing CV and holdout
 ARIMA (probability about 0.76 at every hour) drops from 0.000 to -0.136 / -0.163: unmasked it alerted constantly in a
 single episode; the mask splits that episode into many.
 `SL/data/cv_summary.csv`, `holdout_summary.csv`, `cv_policy_r0p1_*` and `holdout_policy_r0p1.csv` (from
-`compute_results.py`, not in a paper table) and `simple_cost_loss_wanbc.csv` were not rerun and are unmasked.
+`compute_results.py`, not in a paper table) were not rerun and are unmasked; `simple_cost_loss_wanbc.csv` (not in a
+paper table) is a by-product of `compute_simple_cost_loss_prior.py`.
 
-Key numbers (WA-NBC, simple prior, holdout / CV; unmasked in brackets): SCQF 0.354 / 0.418 (0.314 / 0.322),
-Kumo 0.095 / 0.103, TimeXer 0.043 / 0.233, GARCH-t 0.031 / 0.281, TiDE 0.020 / 0.115, XGBoost -0.009 / 0.080,
-CatBoost -0.035 / 0.085, TabICL -0.049 / 0.035, LightGBM -0.089 / 0.022, random forest -0.092 / 0.073,
-ARIMA -0.163 / -0.136, SCQF classifier (CV only) 0.008.
+Key numbers (WA-NBC, simple prior, holdout / CV; unmasked in brackets): SCQF 0.398 / 0.452 (0.374 / 0.383),
+TimeXer 0.098 / 0.249, Kumo 0.083 / 0.108, TiDE 0.057 / 0.155, GARCH-t 0.055 / 0.315, XGBoost -0.012 / 0.093,
+CatBoost -0.043 / 0.096, TabICL -0.060 / 0.037, LightGBM -0.105 / 0.025, random forest -0.115 / 0.087,
+ARIMA -0.127 / -0.106, SCQF classifier (CV only) 0.019.
+Before the 2026-12-07 change of L: SCQF 0.354 / 0.418 (0.314 / 0.322), Kumo 0.095 / 0.103, TimeXer 0.043 / 0.233,
+GARCH-t 0.031 / 0.281, TiDE 0.020 / 0.115.
 
 ## Not covered here
 

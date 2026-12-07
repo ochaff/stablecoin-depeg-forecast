@@ -5,8 +5,11 @@
 User: holds a stablecoin position and, on a warning, swaps it out of the pool's pair and back after the episode.
   C  = round-trip transaction cost c, in bp of the position (2 x 1 bp pool fee plus slippage/gas);
        users differ in c: log-uniform on [C_LO, C_HI] bp.
-  L  = loss avoided by a timely warning = peak |deviation| (bp) in the 24 h after onset, for the 35 pool 15 bp
-       onsets before the holdout (same events as compute_cost_loss_prior.py, read from its cached sims).
+  L  = loss avoided by a timely warning = peak |deviation| (bp) of the pool's minute-close price in the onset hour
+       and the 24 h after it, for the 35 pool 15 bp onsets before the holdout (same events as
+       compute_cost_loss_prior.py, read from its cached sims). Minute close = pool price after the last swap of the
+       minute, carried forward (swaps from fetch_event_swaps.py). Not the hourly high/low or single swaps: on the
+       0.01% pool those are set by swaps through empty ticks that are arbitraged back within the minute.
   Because C and L are both in bp of the position, r = C/L does not depend on position size.
 Priors on r:
   expected loss       r = c / E[L], E[L] = mean peak, bootstrap over events (risk-neutral user, one draw per user)
@@ -21,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent / "data"
-R = np.round(np.arange(0.01, 0.501, 0.01), 4)
+R =np.round(np.arange(0.01, 0.501, 0.01), 4)
 BW, N_DRAW, SEED = 0.02, 20000, 7
 C_LO, C_HI = 2.0, 10.0
 EXCL = pd.Timestamp("2023-03-10 21:00", tz="UTC")
@@ -41,9 +44,21 @@ def draws(L, rng, stat):
     return c / Lb
 
 
+def minute_peak(ev):
+    """Peak |minute-close deviation| (bp) over the onset hour and the 24 h after it."""
+    sw = pd.read_parquet(DATA / "event_swaps.parquet")
+    out = []
+    for t in ev.t:
+        g = sw[sw.onset.eq(t)]
+        m = ((g.P - 1) * 1e4).groupby(g.time.dt.floor("min")).last()
+        out.append(m.abs().max())
+    return np.array(out)
+
+
 def main():
     sims = pd.read_csv(DATA / "cost_loss_sims.csv", parse_dates=["t"])
     ev = sims[sims.kind.eq("event")].drop_duplicates("t").dropna(subset=["peak"])
+    ev = ev.assign(peak=minute_peak(ev))
     L_all = ev.peak.to_numpy()
     L_ex = ev.loc[ev.t.ne(EXCL), "peak"].to_numpy()
     rng = np.random.default_rng(SEED)

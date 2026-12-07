@@ -37,27 +37,27 @@ Full SCQF & 0.8264 & 0.0688 & 0.0124 & 0.0564 & 0.0710 & 0.0654 \\
 \midrule
 Ablation & Events $\uparrow$ & FA/mo.\ $\downarrow$ & $V(0.10)$ $\uparrow$ & WA-NBC $\uparrow$ & AUC $\uparrow$ & AUPRC $\uparrow$ \\
 \midrule
-Full SCQF & 3.0 & 0.49 & 0.43 & 0.335 & 0.803 & 0.068 \\
+Full SCQF & 3.0 & 0.49 & 0.43 & 0.384 & 0.803 & 0.068 \\
  & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.58]} & {\scriptsize [0.40, 0.47]} &  & {\scriptsize [0.793, 0.817]} & {\scriptsize [0.049, 0.078]} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Distributional head}} \\
-\quad No GPD tails & 2.8 & 0.51 & 0.39 & 0.316 & 0.608 & 0.039 \\
- & {\scriptsize (2--3)} & {\scriptsize [0.39, 0.84]} & {\scriptsize [0.24, 0.47]} & {\scriptsize (4/6)} & {\scriptsize [0.562, 0.692]} & {\scriptsize [0.020, 0.069]} \\
-\quad Gaussian output & 3.0 & 0.43 & 0.45 & 0.338 & 0.680 & 0.058 \\
+\quad No GPD tails & 2.8 & 0.51 & 0.39 & 0.364 & 0.608 & 0.039 \\
+ & {\scriptsize (2--3)} & {\scriptsize [0.39, 0.84]} & {\scriptsize [0.24, 0.47]} & {\scriptsize (5/6)} & {\scriptsize [0.562, 0.692]} & {\scriptsize [0.020, 0.069]} \\
+\quad Gaussian output & 3.0 & 0.43 & 0.45 & 0.387 & 0.680 & 0.058 \\
  & {\scriptsize (3--3)} & {\scriptsize [0.39, 0.51]} & {\scriptsize [0.42, 0.47]} & {\scriptsize (3/6)} & {\scriptsize [0.636, 0.726]} & {\scriptsize [0.033, 0.078]} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Architecture}} \\
-\quad No sparsity & 1.8 & 0.47 & 0.20 & 0.205 & 0.753 & 0.051 \\
+\quad No sparsity & 1.8 & 0.47 & 0.20 & 0.262 & 0.753 & 0.051 \\
  & {\scriptsize (1--3)} & {\scriptsize [0.45, 0.51]} & {\scriptsize [0.02, 0.44]} & {\scriptsize (6/6)} & {\scriptsize [0.733, 0.767]} & {\scriptsize [0.046, 0.056]} \\
-\quad Patch encoder & 2.7 & 0.60 & 0.33 & 0.216 & 0.855 & 0.067 \\
+\quad Patch encoder & 2.7 & 0.60 & 0.33 & 0.267 & 0.855 & 0.067 \\
  & {\scriptsize (2--3)} & {\scriptsize [0.45, 0.84]} & {\scriptsize [0.20, 0.44]} & {\scriptsize (6/6)} & {\scriptsize [0.820, 0.886]} & {\scriptsize [0.053, 0.092]} \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{Input features}} \\
-\quad Core features & 3.0 & 0.42 & 0.46 & 0.327 & 0.810 & 0.070 \\
+\quad Core features & 3.0 & 0.42 & 0.46 & 0.375 & 0.810 & 0.070 \\
  & {\scriptsize (3--3)} & {\scriptsize [0.32, 0.58]} & {\scriptsize [0.40, 0.49]} & {\scriptsize (5/6)} & {\scriptsize [0.790, 0.840]} & {\scriptsize [0.059, 0.078]} \\
-\quad No liquidity shape & 1.7 & 0.50 & 0.16 & 0.219 & 0.767 & 0.051 \\
+\quad No liquidity shape & 1.7 & 0.50 & 0.16 & 0.282 & 0.767 & 0.051 \\
  & {\scriptsize (1--2)} & {\scriptsize [0.45, 0.58]} & {\scriptsize [0.02, 0.24]} & {\scriptsize (6/6)} & {\scriptsize [0.709, 0.815]} & {\scriptsize [0.047, 0.058]} \\
-\quad Price only & 1.8 & 0.49 & 0.20 & 0.219 & 0.771 & 0.055 \\
+\quad Price only & 1.8 & 0.49 & 0.20 & 0.278 & 0.771 & 0.055 \\
  & {\scriptsize (1--3)} & {\scriptsize [0.39, 0.58]} & {\scriptsize [0.00, 0.47]} & {\scriptsize (5/6)} & {\scriptsize [0.739, 0.795]} & {\scriptsize [0.050, 0.067]} \\
 \bottomrule
 \end{tabular*}
