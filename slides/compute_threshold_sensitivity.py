@@ -21,7 +21,8 @@ k = 15 uses the paper's runs):
                         15 bp included (the refits' own score; within ~0.01 of the paper's runs)
   forecasters, holdout  the same probability from the stored holdout quantile grids (preds_test_set.pkl)
   classifiers           retrained per k on the same folds (CV) / the same pre-holdout fit (holdout)
-  Kumo                  15 bp only (Quantlet 8 pipeline, not rerun)
+  Kumo                  retrained per k in its Quantlet 8 pipeline (cv_model_comparison.py --fold_threshold 15,
+                        kumo_native_holdout_seeds.py --threshold k), same specification as the paper
 At k = 15 the numbers equal slides/data/paper/wanbc.csv (checked at the end) except the CV forecasters (refits).
 """
 from __future__ import annotations
@@ -46,6 +47,8 @@ OUT = REPO / "slides/data/threshold_sensitivity"
 EXP = REPO / "lightning_logs/earlywarning_threshold_sens_2026-12-09"
 POOL = CR.POOL
 TREES_HO = REPO / "lightning_logs/earlywarning_trees_holdout_2026-11-23"
+KUMO_CV = CR.Q8 / "lightning_logs/kumo_threshold_sens_2026-12-09"
+KUMO_HO = CR.Q8 / "artifacts/kumo_context_design_holdout"
 S12 = CR.S12
 P_GRID = np.round(np.arange(0.01, 0.501, 0.01), 4)
 MASK_HOURS = 24
@@ -74,8 +77,11 @@ def cv_runs(model, k):
         return fc("bench_garch_t_seed1_GARCH_t_fc_exceedance_alpha_0.1")
     if model == "ARIMA":
         return fc("bench_arima_seed1_ARIMA_fc_exceedance_alpha_0.1")
-    if model == "Kumo":
-        return [(d.name, d, "probability") for d in CR.CV_MODELS["Kumo"][1]] if k == 15 else []
+    if model == "Kumo":                                # Quantlet 8 runs (scripts/run_threshold_sensitivity.sh kumo)
+        if k == 15:
+            return [(d.name, d, "probability") for d in CR.CV_MODELS["Kumo"][1]]
+        return [(d.name, d, "probability") for d in sorted(KUMO_CV.glob(f"all_t{k:g}_seed*_kumo_tabular_alpha_1.0"))
+                if (d / "artifacts/cv/operational_scores.parquet").exists()]
     tag = TREES.get(model, "ANGEL")
     root, pat = (POOL, f"full_seed*_{tag}_alpha_0.1") if k == 15 else (EXP, f"full_t{k}_seed*_{tag}_alpha_0.1")
     return [(d.name, d, "probability") for d in sorted(root.glob(pat))
@@ -100,7 +106,9 @@ def holdout_sources(model, k):
         return [("seed1", "pkl", REPO / "benchmark_outputs" / {"GARCH-t": "garch_student_t", "ARIMA": "arima"}[model]
                  / "preds_test_set.pkl")]
     if model == "Kumo":
-        return [(c, "col", c) for c in HOLD_COLS["Kumo"]] if k == 15 else []
+        if k == 15:
+            return [(c, "col", c) for c in HOLD_COLS["Kumo"]]
+        return [(f.stem.split("_")[-1], "file", f) for f in sorted(KUMO_HO.glob(f"holdout_predictions_native_t{k:g}_seed*.parquet"))]
     if model == "SCQF classifier":
         return []                                                      # CV only, as in the paper
     tag = TREES[model]
@@ -197,6 +205,9 @@ def holdout_job(job):
         sc = pd.Series(exceedance(A["Q"], np.asarray(A["u_grid"]), k, CR.MIN_LEAD, CR.MAX_LEAD), t).reindex(times)
     elif kind == "col":
         sc = G["h"][src]
+    elif kind == "file":                                 # Kumo holdout scores (timestamp, probability)
+        f = pd.read_parquet(src)
+        sc = pd.Series(f.probability.to_numpy(float), pd.to_datetime(f.timestamp, utc=True)).reindex(times)
     else:
         s = pd.read_parquet(src / "artifacts/cv/operational_scores.parquet")
         s = s[s.split.eq("test")]
@@ -360,7 +371,7 @@ def write_tex(s, k):
              rf"folds, lead window and decision rule are those of Table~\ref{{tab:wanbc}}. Forecasters are not "
              rf"retrained: their exceedance probability is read at {k}\,bps from the same predictive distributions "
              rf"(CV: refits of the paper's runs, within 0.002 of their 15\,bps WA-NBC); direct classifiers are "
-             rf"retrained on the {k}\,bps target. Kumo was not rerun. Brackets: range over seeds. "
+             rf"retrained on the {k}\,bps target. Brackets: range over seeds. "
              rf"0 = never alerting, 1 = perfect warnings.}}",
              rf"\label{{tab:wanbc_{k}bp}}", r"\small", r"\setlength{\tabcolsep}{4pt}",
              r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l rrr rrr@{}}", r"\toprule",

@@ -180,7 +180,10 @@ the 15 bp onsets, `cv_earlywarning.py --fold_threshold 15`), lead window, alert 
 Forecasters are not retrained: their exceedance probability is read at k from the same predictive distributions;
 on the holdout from the stored quantile grids, on the CV from refits of the paper's runs that store it at
 10-20 bp (`--extra_thresholds`; the refits' 15 bp WA-NBC is within 0.002 of the paper's). Classifiers (trees,
-TabICL, SCQF classifier) are retrained at every k with the paper's settings. Kumo is at 15 bp only. At k = 15 the
+TabICL, SCQF classifier) are retrained at every k with the paper's settings; Kumo at 10 bp only, in its Quantlet 8
+pipeline (`cv_model_comparison.py --fold_threshold 15`, `kumo_native_holdout_seeds.py --threshold 10`, stage `kumo`
+of the run script; outputs in Quantlet 8 `lightning_logs/kumo_threshold_sens_2026-12-09/` and
+`artifacts/kumo_context_design_holdout/holdout_predictions_native_t10_seed*.parquet`). At k = 15 the
 script reproduces `tab:wanbc` exactly (all three columns, both periods) for every model that was not refitted, and
 checks it on every run. Runs: `scripts/run_threshold_sensitivity.sh {cpu,gpu}` (about 3 h on a T4, restartable),
 output in `lightning_logs/earlywarning_threshold_sens_2026-12-09/`. Evaluation about 25 min.
@@ -192,7 +195,8 @@ Key numbers (WA-NBC simple, own prior; CV / holdout): SCQF ranks 1st on both at 
 at 10 bp (next: GARCH-t 0.374 on the CV, TiDE 0.146 on the holdout), 0.410 / 0.378 at 12 bp (TiDE 0.264 / 0.239).
 At 18 and 20 bp SCQF is 2nd / 3rd on the CV (0.153 / 0.091 vs GARCH-t 0.213 / 0.131) and 1st on the holdout
 (0.680 / 0.672, but 2 and 1 events). Retrained classifiers: at most 0.215 on the CV (10 bp), <= 0.002 on the
-holdout at every threshold. Kendall tau of the model ranking vs 15 bp: CV 0.56 / 0.64 / 0.45 / -0.05, holdout
+holdout at every threshold. Kumo at 10 bp: 0.202 / -0.449; its holdout probabilities run higher than on the CV
+(mean 0.153 vs 0.130), so the CV-fitted Platt map over-alerts (61-123 false alerts at r = 0.1-0.2, 3-7 of 15 events). Kendall tau of the model ranking vs 15 bp: CV 0.56 / 0.64 / 0.45 / -0.05, holdout
 0.69 / 0.73 / 0.58 / 0.45 (10 / 12 / 18 / 20 bp). SCQF's rank is the same with the fixed 15 bp prior.
 
 ## Not covered here
