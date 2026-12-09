@@ -165,6 +165,36 @@ ARIMA -0.127 / -0.106, SCQF classifier (CV only) 0.019.
 Before the 2026-12-07 change of L: SCQF 0.354 / 0.418 (0.314 / 0.322), Kumo 0.095 / 0.103, TimeXer 0.043 / 0.233,
 GARCH-t 0.031 / 0.281, TiDE 0.020 / 0.115.
 
+## Early warning: onset-threshold sensitivity (added 2026-12-09)
+
+| Paper table / figure | File | Data | Generator |
+|---|---|---|---|
+| WA-NBC at a 10 bp event threshold, same layout as `tab:wanbc` (`tab:wanbc_10bp`, appendix) | `SL/tables/wanbc_10bp.tex` | `SL/data/threshold_sensitivity/wanbc.csv` (all thresholds 10, 12, 15, 18, 20; also V(0.1) and the fixed 15 bp prior) | `SL/compute_threshold_sensitivity.py` |
+| WA-NBC against the threshold, CV and holdout, every model (not yet in the paper) | `SL/figures/threshold_sensitivity_wanbc.{png,pdf}` | same | `SL/threshold_sensitivity.ipynb` (also rank tables, Kendall tau vs 15 bp, CV vs holdout) |
+| Cost-loss prior per threshold | n/a | `SL/data/threshold_sensitivity/{loss,prior_weights}.csv`; swaps in `SL/data/threshold_sensitivity/swaps.parquet` | `SL/compute_threshold_sensitivity.py`; swaps from `SL/fetch_event_swaps.py --thresholds 10 12 15 18 20` |
+
+**Design.** Only the event definition moves: onsets of |d| >= k (24 h reset), the 2-24 h timely-warning target,
+the classifiers' Platt map, the event-state mask, and both cost-loss priors (simple and excl. USDC, refitted on the
+pre-holdout onsets at k with the same minute-close L and sample period as the 15 bp prior). Fixed: the CV folds (placed by
+the 15 bp onsets, `cv_earlywarning.py --fold_threshold 15`), lead window, alert reset and decision rule.
+Forecasters are not retrained: their exceedance probability is read at k from the same predictive distributions;
+on the holdout from the stored quantile grids, on the CV from refits of the paper's runs that store it at
+10-20 bp (`--extra_thresholds`; the refits' 15 bp WA-NBC is within 0.002 of the paper's). Classifiers (trees,
+TabICL, SCQF classifier) are retrained at every k with the paper's settings. Kumo is at 15 bp only. At k = 15 the
+script reproduces `tab:wanbc` exactly (all three columns, both periods) for every model that was not refitted, and
+checks it on every run. Runs: `scripts/run_threshold_sensitivity.sh {cpu,gpu}` (about 3 h on a T4, restartable),
+output in `lightning_logs/earlywarning_threshold_sens_2026-12-09/`. Evaluation about 25 min.
+
+Events (CV / holdout): 10 bp 36 / 15, 12 bp 29 / 8, 15 bp 18 / 5, 18 bp 10 / 2, 20 bp 9 / 1. Mean L of the prior
+46.7 / 52.5 / 73.0 / 124.9 / 146.8 bp, mean r 0.147 / 0.136 / 0.103 / 0.077 / 0.069.
+
+Key numbers (WA-NBC simple, own prior; CV / holdout): SCQF ranks 1st on both at 10, 12 and 15 bp: 0.418 / 0.329
+at 10 bp (next: GARCH-t 0.374 on the CV, TiDE 0.146 on the holdout), 0.410 / 0.378 at 12 bp (TiDE 0.264 / 0.239).
+At 18 and 20 bp SCQF is 2nd / 3rd on the CV (0.153 / 0.091 vs GARCH-t 0.213 / 0.131) and 1st on the holdout
+(0.680 / 0.672, but 2 and 1 events). Retrained classifiers: at most 0.215 on the CV (10 bp), <= 0.002 on the
+holdout at every threshold. Kendall tau of the model ranking vs 15 bp: CV 0.56 / 0.64 / 0.45 / -0.05, holdout
+0.69 / 0.73 / 0.58 / 0.45 (10 / 12 / 18 / 20 bp). SCQF's rank is the same with the fixed 15 bp prior.
+
 ## Not covered here
 
 LP vault backtest tables (`14. LP vault backtest/paper/generated/`, from `paper_tables.py`) and the early-warning
