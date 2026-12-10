@@ -1,10 +1,11 @@
-"""Gegenbauer-alpha sensitivity of SCQF on the 2024 CV: alpha = 0.1 (paper) against alpha = 1, per outer fold.
+"""Gegenbauer-alpha sensitivity of SCQF on the 2024 CV: alpha = 0.1 (paper) against each other alpha run, per outer fold.
 
     .venv/bin/python slides/compute_alpha_sensitivity.py
     -> slides/data/alpha_sensitivity/{per_run,per_fold,summary}.csv  (read by slides/alpha_sensitivity.ipynb)
 
-Runs (scripts/run_alpha_sensitivity.sh): the paper's SCQF CV refit (reference hyper-parameters, seeds 1233 / 7 / 42)
-on the full dataset built with each alpha; only the 57 liquidity-shape columns differ. alpha = 0.1 runs are those of
+Runs (scripts/run_alpha_sensitivity.sh, ALPHAS="1" on 2026-12-09, "0.5 2" added later): the paper's SCQF CV refit
+(reference hyper-parameters, seeds 1233 / 7 / 42) on the full dataset built with each alpha (alpha = 0.5 is the
+unweighted, OLS fit); every alpha found in lightning_logs/earlywarning_alpha_sens_2026-12-09 is compared with 0.1; only the 57 liquidity-shape columns differ. alpha = 0.1 runs are those of
 lightning_logs/earlywarning_threshold_sens_2026-12-09 (same code and seeds; their pooled WA-NBC is the paper's 0.452
 within 0.002).
 
@@ -32,8 +33,9 @@ import compute_results as CR  # noqa: E402
 from early_warning.events import event_onsets, score_events  # noqa: E402
 
 OUT = REPO / "slides/data/alpha_sensitivity"
-RUNS = {0.1: REPO / "lightning_logs/earlywarning_threshold_sens_2026-12-09",
-        1.0: REPO / "lightning_logs/earlywarning_alpha_sens_2026-12-09"}
+BASE, OTHER = (REPO / "lightning_logs/earlywarning_threshold_sens_2026-12-09",
+               REPO / "lightning_logs/earlywarning_alpha_sens_2026-12-09")
+ALPHAS = sorted({0.1} | {float(d.name.rsplit("_", 1)[1]) for d in OTHER.glob("fc_full_seed*_ANGEL_fc_exceedance_alpha_*")})
 SEEDS = (1233, 7, 42)
 THRESHOLD, MASK_HOURS = 15, 24
 P_GRID = np.round(np.arange(0.01, 0.501, 0.01), 4)
@@ -45,7 +47,7 @@ G = {}
 
 
 def run_dir(alpha, seed):
-    return RUNS[alpha] / f"fc_full_seed{seed}_ANGEL_fc_exceedance_alpha_{alpha:g}"
+    return (BASE if alpha == 0.1 else OTHER) / f"fc_full_seed{seed}_ANGEL_fc_exceedance_alpha_{alpha:g}"
 
 
 def init():
@@ -79,9 +81,9 @@ def wanbc(t, w):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    jobs = [(a, s) for a in RUNS for s in SEEDS
+    jobs = [(a, s) for a in ALPHAS for s in SEEDS
             if (run_dir(a, s) / "artifacts/cv/operational_scores.parquet").exists()]
-    missing = [(a, s) for a in RUNS for s in SEEDS if (a, s) not in jobs]
+    missing = [(a, s) for a in ALPHAS for s in SEEDS if (a, s) not in jobs]
     if missing:
         print("not run yet (skipped):", missing)
     init()
@@ -106,38 +108,42 @@ def main():
     per_run = pd.DataFrame(rows).rename(columns={**FC, **EW})
     per_run.to_csv(OUT / "per_run.csv", index=False)
 
-    # per fold: mean over seeds per alpha, paired difference, how many seeds favour alpha = 0.1
+    # per fold and alpha != 0.1: mean over seeds, paired difference to 0.1, how many seeds favour alpha = 0.1
     metrics = list(FC.values()) + list(EW.values())
     out = []
-    for (fold, metric), _ in pd.MultiIndex.from_product([per_run.fold.unique(), metrics]).to_frame().groupby(level=[0, 1]):
-        d = per_run[per_run.fold.eq(fold)].pivot(index="seed", columns="alpha", values=metric).dropna()
-        if d.empty or d.shape[1] < 2:
-            continue
-        diff = d[0.1] - d[1.0]
-        better01 = (diff < 0) if metric in LOWER_BETTER else (diff > 0)
-        out.append(dict(fold=fold, metric=metric, direction="lower" if metric in LOWER_BETTER else "higher",
-                        alpha_0p1=d[0.1].mean(), alpha_1=d[1.0].mean(), diff=diff.mean(),
-                        rel_diff=diff.mean() / abs(d[1.0].mean()), seeds=len(d), seeds_0p1_better=int(better01.sum()),
-                        winner="0.1" if (diff.mean() < 0) == (metric in LOWER_BETTER) else "1"))
+    for fold in per_run.fold.unique():
+        for metric in metrics:
+            d = per_run[per_run.fold.eq(fold)].pivot(index="seed", columns="alpha", values=metric)
+            for a in [x for x in d.columns if x != 0.1]:
+                dd = d[[0.1, a]].dropna()
+                if dd.empty:
+                    continue
+                diff = dd[0.1] - dd[a]
+                better01 = (diff < 0) if metric in LOWER_BETTER else (diff > 0)
+                out.append(dict(fold=fold, metric=metric, alpha=a, direction="lower" if metric in LOWER_BETTER else "higher",
+                                alpha_0p1=dd[0.1].mean(), alpha_other=dd[a].mean(), diff=diff.mean(),
+                                rel_diff=diff.mean() / abs(dd[a].mean()), seeds=len(dd),
+                                seeds_0p1_better=int(better01.sum()),
+                                winner="0.1" if (diff.mean() < 0) == (metric in LOWER_BETTER) else f"{a:g}"))
     per_fold = pd.DataFrame(out)
+    pd.set_option("display.width", 220)
     if per_fold.empty:
-        print("only one alpha available; per-run results:")
-        print(per_run.groupby(["alpha", "fold"])[metrics].mean().round(4).to_string())
+        print("only alpha = 0.1 available")
         return
     per_fold.to_csv(OUT / "per_fold.csv", index=False)
 
-    # summary: folds won by alpha = 0.1 (by seed mean) and paired seed-fold comparisons won
+    # summary per alpha: folds won by alpha = 0.1 (by seed mean) and paired seed-fold comparisons won
     f4 = per_fold[per_fold.fold.ne("pooled")]
-    summ = f4.groupby("metric", sort=False).agg(folds=("fold", "size"), folds_0p1_wins=("winner", lambda x: (x == "0.1").sum()),
-                                                pairs=("seeds", "sum"), pairs_0p1_wins=("seeds_0p1_better", "sum"))
-    pooled = per_fold[per_fold.fold.eq("pooled")].set_index("metric")[["alpha_0p1", "alpha_1", "seeds_0p1_better"]]
-    summ = summ.join(pooled.rename(columns={"alpha_0p1": "pooled_0p1", "alpha_1": "pooled_1",
+    summ = f4.groupby(["alpha", "metric"], sort=False).agg(
+        folds=("fold", "size"), folds_0p1_wins=("winner", lambda x: (x == "0.1").sum()),
+        pairs=("seeds", "sum"), pairs_0p1_wins=("seeds_0p1_better", "sum"))
+    pooled = per_fold[per_fold.fold.eq("pooled")].set_index(["alpha", "metric"])[
+        ["alpha_0p1", "alpha_other", "seeds_0p1_better"]]
+    summ = summ.join(pooled.rename(columns={"alpha_0p1": "pooled_0p1", "alpha_other": "pooled_other",
                                             "seeds_0p1_better": "pooled_seeds_0p1_wins"}))
     summ.to_csv(OUT / "summary.csv")
-    pd.set_option("display.width", 220)
-    print(per_fold.pivot(index="metric", columns="fold", values="winner").reindex(metrics).to_string())
+    print(per_run[per_run.fold.eq("pooled")].groupby("alpha")[metrics].mean().round(4).to_string())
     print(summ.round(4).to_string())
-
 
 if __name__ == "__main__":
     main()

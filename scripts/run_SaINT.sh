@@ -5,7 +5,7 @@ for task in distribution
 do
 for model in SAINT
 do
-for loss in twcrps
+for loss in crps
 do
 for tail in gpd
 do
@@ -21,9 +21,9 @@ for selector in softmax
 do
 for gate in 1
 do
-for lam in 1e-6
+for lam in 1.36e-5
 do
-for size in 1200
+for size in 1024
 do
 python main_lightning.py \
     --alpha $alpha \
@@ -31,11 +31,10 @@ python main_lightning.py \
     --model_name $model \
     --method forecast \
     --experiment_name stablecoin-paper \
-    --run_name "${model}_${selector}_gated_${gate}_lambda_${lam}_${loss}" \
+    --run_name "${model}_best_parameters" \
     --n_epochs 100 \
     --patience 10 \
     --verbose 1 \
-    --check_lr \
     --seq_len  64 \
     --pred_len 24 \
     --val_split 0.55 \
@@ -45,7 +44,7 @@ python main_lightning.py \
     --revin_type $revin \
     --affine 1 \
     --dist_loss $loss \
-    --n_cheb 10 \
+    --n_cheb 5 \
     --twcrps_side two_sided \
     --twcrps_smooth_h 1 \
     --u_grid_size 256 \
@@ -55,22 +54,27 @@ python main_lightning.py \
     --knot_p $knot_p \
     --spline_degree 3 \
     --tail_model $tail \
-    --gpd_u_low 0.01 \
-    --gpd_u_high 0.99 \
+    --gpd_u_low 0.03 \
+    --gpd_u_high 0.97 \
     --gpd_xi_min 0.0 \
     --gpd_xi_max 0.75 \
     --remote_logging \
     --selector_activation $selector \
     --attn_activation softmax \
     --use_hard_concrete $gate \
+    --fusion_n_layers 1 \
+    --fusion_n_heads 2 \
+    --cov_n_layers 2 \
+    --cov_n_heads 4 \
     --l0_lambda $lam \
+    --learning_rate 1.03e-5 \
     --save_test_diagnostics 1 \
-    --d_model $size \
-    --target_hidden_size $size \
+    --d_model 256 \
+    --target_hidden_size 128 \
     --cov_d_ff $size \
-    --selector_hidden $size \
+    --selector_hidden 1024 \
     --fusion_d_ff $size \
-    --dropout 0.1 \
+    --dropout 0.0796 \
     --target_pooling_mode AvgPool1d \
 
 done

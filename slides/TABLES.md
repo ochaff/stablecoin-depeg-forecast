@@ -98,8 +98,37 @@ Patch encoder run ids: `0505d547` 1011, `db76c494` 1101, `35a789bf` 1001, `021de
 Panel B uses the event-state mask (see the early-warning section); without it (`ablation_policy_grid_unmasked.csv`,
 `auc_unmasked` in `ablation_ranking.csv`) full is 0.358.
 
+### Feature-set ablations on the CV (added 2026-12-10; not yet a paper table)
+
+| Output | Data | Generator |
+|---|---|---|
+| Per fold and pooled CV: forecast losses, WA-NBC, AUC, AUPRC, recall and false alerts at r = 0.1 | `SL/data/ablation_cv/{tallies,per_run,per_fold}.csv` | `SL/compute_ablation_cv.py --exp <experiment>` |
+
+Runs: `scripts/run_ablations_cv.sh` (`cv_forecaster_exceedance.py`), full / core features / no liquidity shape /
+price only on the six seeds of `tab:scqf_ablation` (1011 1101 1001 1111 1000 1010), reference hyper-parameters,
+batch 200 for no liquidity shape and price only as in the holdout ablation; fixed 15 bp folds, paper rule (raw
+exceedance probability, event-state mask, simple prior). Experiment `earlywarning_ablations_cv_2026-12-09`
+(5 h 58 min on the T4) has fold-level losses only; the calm / stressed split needs the per-origin
+`cv/test_loss_paths.parquet` written since 2026-12-10, i.e. the rerun `earlywarning_ablations_cv_stress_2026-12-10`
+(start with `EXP=earlywarning_ablations_cv_stress_2026-12-10 bash scripts/run_ablations_cv.sh`).
+The csvs currently hold the 2026-12-09 runs.
+
+Key numbers (2026-12-09 runs, pooled CV, mean over 6 seeds; % change vs full, positive = worse loss):
+
+| Variant | CRPS | twCRPS | QL 1% | QL 99% | WA-NBC (range) | seeds below full | recall / FA per month at 0.1 |
+|---|---|---|---|---|---|---|---|
+| Full | 1.4735 | 0.2595 | 0.1858 | 0.1585 | 0.465 (0.439-0.509) | | 0.56 / 1.18 |
+| Core features | -0.1 | +0.9 | +0.6 | +2.1 | 0.454 (0.411-0.482) | 4/6 | 0.54 / 1.11 |
+| No liquidity shape | +1.2 | -2.2 | -0.1 | -1.1 | 0.414 (0.380-0.450) | 5/6 | 0.44 / 1.12 |
+| Price only | +1.6 | -1.9 | +1.5 | -2.0 | 0.408 (0.371-0.422) | 6/6 | 0.44 / 0.87 |
+
+Same direction as the holdout (core ~ full; dropping the liquidity shape lowers WA-NBC through recall), about half
+the size (holdout -26 / -27%, CV -11 / -12%); fold 2 carries most of the gap. twCRPS improves without the liquidity
+shape on all six seeds (holdout: +1.0 / +1.3%, not significant). Batch size is confounded with the feature set
+(batch 20 for full and core, 200 for the other two); the 3-seed batch-20 runs below show no gap.
+
 Early warning in the ablation table is evaluated on the holdout only (5 eligible events); the CV folds were not
-rerun for the ablation variants. Exception: the CV pool experiment (`lightning_logs/earlywarning_pool_15bps_2026-11-19`)
+rerun for the ablation variants (see the CV section above). Exception: the CV pool experiment (`lightning_logs/earlywarning_pool_15bps_2026-11-19`)
 has core-feature runs with the full-model settings (`fc_core_seed{1233,7,42}`). Scored like the paper's CV row,
 CV WA-NBC simple is 0.328 [0.279, 0.378] for core vs 0.322 [0.280, 0.354] for full, and 0.341 [0.325, 0.364] for
 price only (`fc_price_only_seed{1233,7,42}`, batch 20, not 200 as in the holdout ablation). These three are without the
