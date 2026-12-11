@@ -1,16 +1,28 @@
 model,run,fold,cutoff,val_events,D,N,A,F,H
-ANGEL exceedance,fc_full_seed1233_ANGEL_fc_exceedance_alpha_0.1,1,0.04320684085482681,6,3,4,10,7,1545
-ANGEL exceedance,fc_full_seed1233_ANGEL_fc_exceedance_alpha_0.1,2,0.02883392158203799,7,3,4,14,11,2778
-ANGEL exceedance,fc_full_seed1233_ANGEL_fc_exceedance_alpha_0.1,3,0.020339512984586503,8,3,5,12,9,3424
-ANGEL exceedance,fc_full_seed1233_ANGEL_fc_exceedance_alpha_0.1,4,0.07593830774858425,12,3,5,12,9,941
-ANGEL exceedance,fc_full_seed42_ANGEL_fc_exceedance_alpha_0.1,1,0.010797544832994513,6,3,4,14,11,1545
-ANGEL exceedance,fc_full_seed42_ANGEL_fc_exceedance_alpha_0.1,2,0.02436603951210313,7,3,4,11,8,2778
-ANGEL exceedance,fc_full_seed42_ANGEL_fc_exceedance_alpha_0.1,3,0.016878510937287462,8,2,5,12,10,3424
-ANGEL exceedance,fc_full_seed42_ANGEL_fc_exceedance_alpha_0.1,4,0.03279956555796286,12,3,5,11,8,941
-ANGEL exceedance,fc_full_seed7_ANGEL_fc_exceedance_alpha_0.1,1,0.010480449179016403,6,3,4,16,13,1545
-ANGEL exceedance,fc_full_seed7_ANGEL_fc_exceedance_alpha_0.1,2,0.09825602418153152,7,3,4,9,6,2778
-ANGEL exceedance,fc_full_seed7_ANGEL_fc_exceedance_alpha_0.1,3,0.01775875759921209,8,3,5,11,8,3424
-ANGEL exceedance,fc_full_seed7_ANGEL_fc_exceedance_alpha_0.1,4,0.03988093175014666,12,2,5,11,9,941
+ANGEL exceedance,fc_full_seed1000_ANGEL_fc_exceedance_alpha_0.1,1,0.027380509167883076,6,3,4,15,12,1545
+ANGEL exceedance,fc_full_seed1000_ANGEL_fc_exceedance_alpha_0.1,2,0.02890562358756303,7,3,4,14,11,2778
+ANGEL exceedance,fc_full_seed1000_ANGEL_fc_exceedance_alpha_0.1,3,0.02015887062785898,8,3,5,11,8,3424
+ANGEL exceedance,fc_full_seed1000_ANGEL_fc_exceedance_alpha_0.1,4,0.04451617912920325,12,5,5,13,8,941
+ANGEL exceedance,fc_full_seed1001_ANGEL_fc_exceedance_alpha_0.1,1,0.06716128403618,6,3,4,7,4,1545
+ANGEL exceedance,fc_full_seed1001_ANGEL_fc_exceedance_alpha_0.1,2,0.012276174222268397,7,3,4,18,15,2778
+ANGEL exceedance,fc_full_seed1001_ANGEL_fc_exceedance_alpha_0.1,3,0.02213295085139872,8,3,5,11,8,3424
+ANGEL exceedance,fc_full_seed1001_ANGEL_fc_exceedance_alpha_0.1,4,0.07216635666419546,12,3,5,11,8,941
+ANGEL exceedance,fc_full_seed1010_ANGEL_fc_exceedance_alpha_0.1,1,0.018141451657694912,6,4,4,13,9,1545
+ANGEL exceedance,fc_full_seed1010_ANGEL_fc_exceedance_alpha_0.1,2,0.1877485977927416,7,3,4,7,4,2778
+ANGEL exceedance,fc_full_seed1010_ANGEL_fc_exceedance_alpha_0.1,3,0.015189142500615559,8,2,5,10,8,3424
+ANGEL exceedance,fc_full_seed1010_ANGEL_fc_exceedance_alpha_0.1,4,0.04346114118846938,12,4,5,12,8,941
+ANGEL exceedance,fc_full_seed1011_ANGEL_fc_exceedance_alpha_0.1,1,0.02975110089151536,6,4,4,16,12,1545
+ANGEL exceedance,fc_full_seed1011_ANGEL_fc_exceedance_alpha_0.1,2,0.03505804316447305,7,1,4,11,10,2778
+ANGEL exceedance,fc_full_seed1011_ANGEL_fc_exceedance_alpha_0.1,3,0.02373036941852081,8,3,5,11,7,3424
+ANGEL exceedance,fc_full_seed1011_ANGEL_fc_exceedance_alpha_0.1,4,0.049392637031268706,12,3,5,12,9,941
+ANGEL exceedance,fc_full_seed1101_ANGEL_fc_exceedance_alpha_0.1,1,0.009031668611691092,6,4,4,17,13,1545
+ANGEL exceedance,fc_full_seed1101_ANGEL_fc_exceedance_alpha_0.1,2,0.04043550283287007,7,3,4,9,6,2778
+ANGEL exceedance,fc_full_seed1101_ANGEL_fc_exceedance_alpha_0.1,3,0.04346975587506484,8,2,5,9,7,3424
+ANGEL exceedance,fc_full_seed1101_ANGEL_fc_exceedance_alpha_0.1,4,0.14971288306599073,12,3,5,10,7,941
+ANGEL exceedance,fc_full_seed1111_ANGEL_fc_exceedance_alpha_0.1,1,0.10850603215934343,6,3,4,7,4,1545
+ANGEL exceedance,fc_full_seed1111_ANGEL_fc_exceedance_alpha_0.1,2,0.017742215253769126,7,3,4,14,11,2778
+ANGEL exceedance,fc_full_seed1111_ANGEL_fc_exceedance_alpha_0.1,3,0.11837032330057928,8,2,5,9,7,3424
+ANGEL exceedance,fc_full_seed1111_ANGEL_fc_exceedance_alpha_0.1,4,0.02443797413232356,12,1,5,11,10,941
 ARIMA,bench_arima_seed1_ARIMA_fc_exceedance_alpha_0.1,1,0.7783117709195456,6,4,4,9,5,1545
 ARIMA,bench_arima_seed1_ARIMA_fc_exceedance_alpha_0.1,2,0.7696766885836083,7,4,4,13,9,2778
 ARIMA,bench_arima_seed1_ARIMA_fc_exceedance_alpha_0.1,3,0.7548103715965675,8,3,5,12,9,3424
@@ -19,10 +31,22 @@ GARCH-t,bench_garch_t_seed1_GARCH_t_fc_exceedance_alpha_0.1,1,0.2307637542998633
 GARCH-t,bench_garch_t_seed1_GARCH_t_fc_exceedance_alpha_0.1,2,0.17950125273131223,7,2,4,11,9,2778
 GARCH-t,bench_garch_t_seed1_GARCH_t_fc_exceedance_alpha_0.1,3,0.15506293715802458,8,2,5,10,8,3424
 GARCH-t,bench_garch_t_seed1_GARCH_t_fc_exceedance_alpha_0.1,4,0.059548502913938754,12,2,5,7,5,941
+TiDE forecast,bench_tide_sg_seed100_TiDE_SG_fc_exceedance_alpha_0.1,1,0.02550988493016079,6,2,4,15,13,1545
+TiDE forecast,bench_tide_sg_seed100_TiDE_SG_fc_exceedance_alpha_0.1,2,0.07972716320412103,7,2,4,15,13,2778
+TiDE forecast,bench_tide_sg_seed100_TiDE_SG_fc_exceedance_alpha_0.1,3,0.5289589450674048,8,0,5,5,5,3424
+TiDE forecast,bench_tide_sg_seed100_TiDE_SG_fc_exceedance_alpha_0.1,4,0.10808506919676691,12,2,5,11,9,941
+TiDE forecast,bench_tide_sg_seed1233_TiDE_SG_fc_exceedance_alpha_0.1,1,inf,6,0,4,0,0,1545
+TiDE forecast,bench_tide_sg_seed1233_TiDE_SG_fc_exceedance_alpha_0.1,2,0.3946915048987143,7,0,4,4,4,2778
+TiDE forecast,bench_tide_sg_seed1233_TiDE_SG_fc_exceedance_alpha_0.1,3,0.36548538606794306,8,1,5,6,5,3424
+TiDE forecast,bench_tide_sg_seed1233_TiDE_SG_fc_exceedance_alpha_0.1,4,0.07345877697039634,12,2,5,14,11,941
 TiDE forecast,bench_tide_sg_seed1_TiDE_SG_fc_exceedance_alpha_0.1,1,0.0447412445534147,6,2,4,13,11,1545
 TiDE forecast,bench_tide_sg_seed1_TiDE_SG_fc_exceedance_alpha_0.1,2,0.04832730542618841,7,1,4,16,15,2778
 TiDE forecast,bench_tide_sg_seed1_TiDE_SG_fc_exceedance_alpha_0.1,3,0.2138781196759119,8,2,5,12,10,3424
 TiDE forecast,bench_tide_sg_seed1_TiDE_SG_fc_exceedance_alpha_0.1,4,0.11227532108413135,12,0,5,10,10,941
+TiDE forecast,bench_tide_sg_seed2026_TiDE_SG_fc_exceedance_alpha_0.1,1,0.8122927547066772,6,0,4,0,0,1545
+TiDE forecast,bench_tide_sg_seed2026_TiDE_SG_fc_exceedance_alpha_0.1,2,0.20459225083601604,7,2,4,8,6,2778
+TiDE forecast,bench_tide_sg_seed2026_TiDE_SG_fc_exceedance_alpha_0.1,3,0.4414187680527442,8,1,5,8,7,3424
+TiDE forecast,bench_tide_sg_seed2026_TiDE_SG_fc_exceedance_alpha_0.1,4,0.17102386564806293,12,0,5,8,8,941
 TiDE forecast,bench_tide_sg_seed42_TiDE_SG_fc_exceedance_alpha_0.1,1,0.046848195857040774,6,3,4,10,7,1545
 TiDE forecast,bench_tide_sg_seed42_TiDE_SG_fc_exceedance_alpha_0.1,2,0.6429738329088585,7,0,4,5,5,2778
 TiDE forecast,bench_tide_sg_seed42_TiDE_SG_fc_exceedance_alpha_0.1,3,0.12874652672277487,8,2,5,12,10,3424
@@ -31,10 +55,22 @@ TiDE forecast,bench_tide_sg_seed7_TiDE_SG_fc_exceedance_alpha_0.1,1,0.4592257875
 TiDE forecast,bench_tide_sg_seed7_TiDE_SG_fc_exceedance_alpha_0.1,2,0.1539053259925568,7,1,4,13,11,2778
 TiDE forecast,bench_tide_sg_seed7_TiDE_SG_fc_exceedance_alpha_0.1,3,0.1617006495216505,8,1,5,9,8,3424
 TiDE forecast,bench_tide_sg_seed7_TiDE_SG_fc_exceedance_alpha_0.1,4,0.23370233853594774,12,3,5,9,6,941
+TimeXer forecast,bench_timexer_sg_seed100_TimeXer_SG_fc_exceedance_alpha_0.1,1,0.03717755824080302,6,1,4,19,18,1545
+TimeXer forecast,bench_timexer_sg_seed100_TimeXer_SG_fc_exceedance_alpha_0.1,2,0.05591885567470994,7,3,4,18,15,2778
+TimeXer forecast,bench_timexer_sg_seed100_TimeXer_SG_fc_exceedance_alpha_0.1,3,0.040314653935628095,8,2,5,13,10,3424
+TimeXer forecast,bench_timexer_sg_seed100_TimeXer_SG_fc_exceedance_alpha_0.1,4,0.11950750505011047,12,2,5,5,3,941
+TimeXer forecast,bench_timexer_sg_seed1233_TimeXer_SG_fc_exceedance_alpha_0.1,1,0.10145231073709071,6,2,4,16,14,1545
+TimeXer forecast,bench_timexer_sg_seed1233_TimeXer_SG_fc_exceedance_alpha_0.1,2,0.05088146264224123,7,3,4,20,17,2778
+TimeXer forecast,bench_timexer_sg_seed1233_TimeXer_SG_fc_exceedance_alpha_0.1,3,0.04217282039300241,8,1,5,17,15,3424
+TimeXer forecast,bench_timexer_sg_seed1233_TimeXer_SG_fc_exceedance_alpha_0.1,4,0.0375911150617594,12,2,5,8,6,941
 TimeXer forecast,bench_timexer_sg_seed1_TimeXer_SG_fc_exceedance_alpha_0.1,1,0.046879248344140666,6,2,4,18,16,1545
 TimeXer forecast,bench_timexer_sg_seed1_TimeXer_SG_fc_exceedance_alpha_0.1,2,0.11718211118062151,7,3,4,11,8,2778
 TimeXer forecast,bench_timexer_sg_seed1_TimeXer_SG_fc_exceedance_alpha_0.1,3,0.032534159910045185,8,2,5,17,15,3424
 TimeXer forecast,bench_timexer_sg_seed1_TimeXer_SG_fc_exceedance_alpha_0.1,4,0.10921795207516898,12,4,5,13,9,941
+TimeXer forecast,bench_timexer_sg_seed2026_TimeXer_SG_fc_exceedance_alpha_0.1,1,0.1992288086010843,6,4,4,9,5,1545
+TimeXer forecast,bench_timexer_sg_seed2026_TimeXer_SG_fc_exceedance_alpha_0.1,2,0.03959931916669994,7,3,4,13,10,2778
+TimeXer forecast,bench_timexer_sg_seed2026_TimeXer_SG_fc_exceedance_alpha_0.1,3,0.12780154351509146,8,1,5,9,8,3424
+TimeXer forecast,bench_timexer_sg_seed2026_TimeXer_SG_fc_exceedance_alpha_0.1,4,0.09717042304935544,12,2,5,8,6,941
 TimeXer forecast,bench_timexer_sg_seed42_TimeXer_SG_fc_exceedance_alpha_0.1,1,0.05151662962000655,6,2,4,16,14,1545
 TimeXer forecast,bench_timexer_sg_seed42_TimeXer_SG_fc_exceedance_alpha_0.1,2,0.058349166619854516,7,1,4,13,12,2778
 TimeXer forecast,bench_timexer_sg_seed42_TimeXer_SG_fc_exceedance_alpha_0.1,3,0.0600576152349848,8,1,5,5,4,3424
@@ -71,10 +107,34 @@ Kumo,lead6_24_threshold_15_alpha_1.0_seed42_kumo_tabular_alpha_1.0,1,0.262616633
 Kumo,lead6_24_threshold_15_alpha_1.0_seed42_kumo_tabular_alpha_1.0,2,0.260264543567385,7,4,4,10,6,2778
 Kumo,lead6_24_threshold_15_alpha_1.0_seed42_kumo_tabular_alpha_1.0,3,0.2539019642472267,8,4,5,26,22,3424
 Kumo,lead6_24_threshold_15_alpha_1.0_seed42_kumo_tabular_alpha_1.0,4,0.1646845332534374,12,4,5,12,8,941
+Kumo,all_seed1_kumo_tabular_alpha_1.0,1,0.21979898640037604,6,1,4,10,9,1545
+Kumo,all_seed1_kumo_tabular_alpha_1.0,2,0.27942100459888225,7,4,4,7,3,2778
+Kumo,all_seed1_kumo_tabular_alpha_1.0,3,0.24893564388368813,8,4,5,18,14,3424
+Kumo,all_seed1_kumo_tabular_alpha_1.0,4,0.14894638808998245,12,2,5,9,7,941
+Kumo,all_seed100_kumo_tabular_alpha_1.0,1,0.2366583320921082,6,0,4,6,6,1545
+Kumo,all_seed100_kumo_tabular_alpha_1.0,2,0.23593052572863446,7,4,4,12,8,2778
+Kumo,all_seed100_kumo_tabular_alpha_1.0,3,0.22497122490618915,8,2,5,23,21,3424
+Kumo,all_seed100_kumo_tabular_alpha_1.0,4,0.20218762978385477,12,2,5,8,6,941
+Kumo,all_seed2026_kumo_tabular_alpha_1.0,1,0.2135014330511831,6,1,4,14,13,1545
+Kumo,all_seed2026_kumo_tabular_alpha_1.0,2,0.20779826934097195,7,1,4,21,20,2778
+Kumo,all_seed2026_kumo_tabular_alpha_1.0,3,0.254962753283126,8,4,5,19,15,3424
+Kumo,all_seed2026_kumo_tabular_alpha_1.0,4,0.14129936975109234,12,2,5,9,7,941
+TabICL,full_seed100_tabicl_v2_alpha_0.1,1,0.14236435294151306,6,1,4,13,12,1545
+TabICL,full_seed100_tabicl_v2_alpha_0.1,2,0.40686226517062285,7,0,4,1,1,2778
+TabICL,full_seed100_tabicl_v2_alpha_0.1,3,0.26429503655433656,8,2,5,14,12,3424
+TabICL,full_seed100_tabicl_v2_alpha_0.1,4,0.12117819974177023,12,1,5,9,8,941
 TabICL,full_seed1233_tabicl_v2_alpha_0.1,1,0.14942796528339386,6,1,4,11,10,1545
 TabICL,full_seed1233_tabicl_v2_alpha_0.1,2,0.37245636444757974,7,1,4,7,6,2778
 TabICL,full_seed1233_tabicl_v2_alpha_0.1,3,0.268638091989926,8,0,5,6,6,3424
 TabICL,full_seed1233_tabicl_v2_alpha_0.1,4,0.14025773108005524,12,1,5,8,7,941
+TabICL,full_seed1_tabicl_v2_alpha_0.1,1,0.19751322269439697,6,0,4,13,13,1545
+TabICL,full_seed1_tabicl_v2_alpha_0.1,2,0.48979752272367627,7,0,4,0,0,2778
+TabICL,full_seed1_tabicl_v2_alpha_0.1,3,0.2613838757872586,8,0,5,6,6,3424
+TabICL,full_seed1_tabicl_v2_alpha_0.1,4,0.11092239194807892,12,2,5,9,7,941
+TabICL,full_seed2026_tabicl_v2_alpha_0.1,1,inf,6,0,4,0,0,1545
+TabICL,full_seed2026_tabicl_v2_alpha_0.1,2,0.3516077995300293,7,1,4,3,2,2778
+TabICL,full_seed2026_tabicl_v2_alpha_0.1,3,0.3161984649300595,8,0,5,2,2,3424
+TabICL,full_seed2026_tabicl_v2_alpha_0.1,4,0.13206727050870903,12,0,5,4,4,941
 TabICL,full_seed42_tabicl_v2_alpha_0.1,1,0.16090957820415497,6,0,4,15,15,1545
 TabICL,full_seed42_tabicl_v2_alpha_0.1,2,0.39939772567278486,7,0,4,1,1,2778
 TabICL,full_seed42_tabicl_v2_alpha_0.1,3,0.26363308778830946,8,1,5,5,4,3424
@@ -83,10 +143,22 @@ TabICL,full_seed7_tabicl_v2_alpha_0.1,1,inf,6,0,4,0,0,1545
 TabICL,full_seed7_tabicl_v2_alpha_0.1,2,0.3994965268904426,7,1,4,1,0,2778
 TabICL,full_seed7_tabicl_v2_alpha_0.1,3,0.22353490698337558,8,1,5,22,21,3424
 TabICL,full_seed7_tabicl_v2_alpha_0.1,4,0.12489950153344322,12,3,5,11,8,941
+CatBoost,full_seed100_catboost_alpha_0.1,1,0.5131169386674346,6,2,4,7,5,1545
+CatBoost,full_seed100_catboost_alpha_0.1,2,0.5379004959121318,7,1,4,7,6,2778
+CatBoost,full_seed100_catboost_alpha_0.1,3,0.5220999322268024,8,0,5,1,1,3424
+CatBoost,full_seed100_catboost_alpha_0.1,4,0.4939088247760906,12,1,5,6,5,941
 CatBoost,full_seed1233_catboost_alpha_0.1,1,0.46112071213750966,6,2,4,6,4,1545
 CatBoost,full_seed1233_catboost_alpha_0.1,2,0.534561737857038,7,0,4,5,5,2778
 CatBoost,full_seed1233_catboost_alpha_0.1,3,0.5650802361877943,8,0,5,0,0,3424
 CatBoost,full_seed1233_catboost_alpha_0.1,4,0.5499906572610357,12,1,5,1,0,941
+CatBoost,full_seed1_catboost_alpha_0.1,1,0.4001774340098939,6,2,4,4,2,1545
+CatBoost,full_seed1_catboost_alpha_0.1,2,0.4747669172569984,7,2,4,9,6,2778
+CatBoost,full_seed1_catboost_alpha_0.1,3,inf,8,0,5,0,0,3424
+CatBoost,full_seed1_catboost_alpha_0.1,4,0.5170975857254133,12,1,5,2,1,941
+CatBoost,full_seed2026_catboost_alpha_0.1,1,0.501234008686031,6,2,4,4,2,1545
+CatBoost,full_seed2026_catboost_alpha_0.1,2,0.6314135269052846,7,0,4,2,2,2778
+CatBoost,full_seed2026_catboost_alpha_0.1,3,inf,8,0,5,0,0,3424
+CatBoost,full_seed2026_catboost_alpha_0.1,4,0.42290594121458047,12,1,5,4,3,941
 CatBoost,full_seed42_catboost_alpha_0.1,1,0.5624876587002393,6,0,4,2,2,1545
 CatBoost,full_seed42_catboost_alpha_0.1,2,0.41940411940019084,7,1,4,6,5,2778
 CatBoost,full_seed42_catboost_alpha_0.1,3,0.5125783502986689,8,0,5,4,4,3424
@@ -95,10 +167,22 @@ CatBoost,full_seed7_catboost_alpha_0.1,1,inf,6,0,4,0,0,1545
 CatBoost,full_seed7_catboost_alpha_0.1,2,0.5424544225941955,7,1,4,6,5,2778
 CatBoost,full_seed7_catboost_alpha_0.1,3,0.5211613881535991,8,0,5,0,0,3424
 CatBoost,full_seed7_catboost_alpha_0.1,4,0.5004780780678327,12,1,5,6,5,941
+LightGBM,full_seed100_lightgbm_alpha_0.1,1,inf,6,0,4,0,0,1545
+LightGBM,full_seed100_lightgbm_alpha_0.1,2,0.08497943580298717,7,0,4,1,1,2778
+LightGBM,full_seed100_lightgbm_alpha_0.1,3,0.041240694490601006,8,0,5,1,1,3424
+LightGBM,full_seed100_lightgbm_alpha_0.1,4,0.09285747965510957,12,0,5,0,0,941
 LightGBM,full_seed1233_lightgbm_alpha_0.1,1,0.30506125476281626,6,0,4,0,0,1545
 LightGBM,full_seed1233_lightgbm_alpha_0.1,2,inf,7,0,4,0,0,2778
 LightGBM,full_seed1233_lightgbm_alpha_0.1,3,inf,8,0,5,0,0,3424
 LightGBM,full_seed1233_lightgbm_alpha_0.1,4,0.027616497397429038,12,1,5,6,5,941
+LightGBM,full_seed1_lightgbm_alpha_0.1,1,0.023543157404690915,6,2,4,4,2,1545
+LightGBM,full_seed1_lightgbm_alpha_0.1,2,0.08630502447880263,7,0,4,1,1,2778
+LightGBM,full_seed1_lightgbm_alpha_0.1,3,inf,8,0,5,0,0,3424
+LightGBM,full_seed1_lightgbm_alpha_0.1,4,0.04055654215537272,12,0,5,0,0,941
+LightGBM,full_seed2026_lightgbm_alpha_0.1,1,0.030692866314697066,6,2,4,4,2,1545
+LightGBM,full_seed2026_lightgbm_alpha_0.1,2,0.0997825957798817,7,0,4,2,2,2778
+LightGBM,full_seed2026_lightgbm_alpha_0.1,3,0.039889573918241474,8,0,5,7,7,3424
+LightGBM,full_seed2026_lightgbm_alpha_0.1,4,0.023867550651170362,12,1,5,7,6,941
 LightGBM,full_seed42_lightgbm_alpha_0.1,1,0.023544340776486615,6,2,4,4,2,1545
 LightGBM,full_seed42_lightgbm_alpha_0.1,2,inf,7,0,4,0,0,2778
 LightGBM,full_seed42_lightgbm_alpha_0.1,3,0.046012304525013245,8,0,5,1,1,3424
@@ -107,10 +191,22 @@ LightGBM,full_seed7_lightgbm_alpha_0.1,1,inf,6,0,4,0,0,1545
 LightGBM,full_seed7_lightgbm_alpha_0.1,2,0.0986034697354762,7,0,4,1,1,2778
 LightGBM,full_seed7_lightgbm_alpha_0.1,3,0.1553679640111895,8,0,5,0,0,3424
 LightGBM,full_seed7_lightgbm_alpha_0.1,4,0.02364791466387679,12,1,5,5,4,941
+XGBoost,full_seed100_xgboost_alpha_0.1,1,inf,6,0,4,0,0,1545
+XGBoost,full_seed100_xgboost_alpha_0.1,2,0.5870537161827087,7,0,4,1,1,2778
+XGBoost,full_seed100_xgboost_alpha_0.1,3,0.332038551568985,8,0,5,9,9,3424
+XGBoost,full_seed100_xgboost_alpha_0.1,4,0.5140772461891174,12,0,5,0,0,941
 XGBoost,full_seed1233_xgboost_alpha_0.1,1,0.5047658423781428,6,1,4,4,3,1545
 XGBoost,full_seed1233_xgboost_alpha_0.1,2,0.5001934823045711,7,1,4,5,4,2778
 XGBoost,full_seed1233_xgboost_alpha_0.1,3,0.5001918077468872,8,0,5,0,0,3424
 XGBoost,full_seed1233_xgboost_alpha_0.1,4,0.49506038427352905,12,1,5,3,2,941
+XGBoost,full_seed1_xgboost_alpha_0.1,1,inf,6,0,4,0,0,1545
+XGBoost,full_seed1_xgboost_alpha_0.1,2,0.5043083429336548,7,1,4,6,5,2778
+XGBoost,full_seed1_xgboost_alpha_0.1,3,0.259130484717233,8,1,5,10,9,3424
+XGBoost,full_seed1_xgboost_alpha_0.1,4,0.144043430685997,12,1,5,8,7,941
+XGBoost,full_seed2026_xgboost_alpha_0.1,1,0.49477240443229675,6,2,4,4,2,1545
+XGBoost,full_seed2026_xgboost_alpha_0.1,2,0.5136281251907349,7,0,4,2,2,2778
+XGBoost,full_seed2026_xgboost_alpha_0.1,3,0.46517133712768555,8,1,5,9,8,3424
+XGBoost,full_seed2026_xgboost_alpha_0.1,4,0.42845669388771057,12,2,5,9,6,941
 XGBoost,full_seed42_xgboost_alpha_0.1,1,0.4999786615371704,6,1,4,1,0,1545
 XGBoost,full_seed42_xgboost_alpha_0.1,2,0.524553120136261,7,0,4,2,2,2778
 XGBoost,full_seed42_xgboost_alpha_0.1,3,inf,8,0,5,0,0,3424
@@ -119,10 +215,22 @@ XGBoost,full_seed7_xgboost_alpha_0.1,1,0.4950089752674103,6,2,4,4,2,1545
 XGBoost,full_seed7_xgboost_alpha_0.1,2,0.31913893929324283,7,1,4,6,5,2778
 XGBoost,full_seed7_xgboost_alpha_0.1,3,0.2652442876526317,8,1,5,9,8,3424
 XGBoost,full_seed7_xgboost_alpha_0.1,4,0.46249884366989136,12,1,5,8,7,941
+Random forest,full_seed100_random_forest_alpha_0.1,1,inf,6,0,4,0,0,1545
+Random forest,full_seed100_random_forest_alpha_0.1,2,0.43768516444265115,7,1,4,8,7,2778
+Random forest,full_seed100_random_forest_alpha_0.1,3,0.4690364648758177,8,0,5,0,0,3424
+Random forest,full_seed100_random_forest_alpha_0.1,4,0.2637668723857024,12,0,5,1,1,941
 Random forest,full_seed1233_random_forest_alpha_0.1,1,inf,6,0,4,0,0,1545
 Random forest,full_seed1233_random_forest_alpha_0.1,2,0.5209989100105431,7,1,4,7,6,2778
 Random forest,full_seed1233_random_forest_alpha_0.1,3,0.5064896162051606,8,0,5,0,0,3424
 Random forest,full_seed1233_random_forest_alpha_0.1,4,0.26852772895721916,12,1,5,6,5,941
+Random forest,full_seed1_random_forest_alpha_0.1,1,inf,6,0,4,0,0,1545
+Random forest,full_seed1_random_forest_alpha_0.1,2,0.4370499579738915,7,1,4,7,6,2778
+Random forest,full_seed1_random_forest_alpha_0.1,3,0.500136393048631,8,0,5,0,0,3424
+Random forest,full_seed1_random_forest_alpha_0.1,4,0.22392672126099744,12,1,5,4,3,941
+Random forest,full_seed2026_random_forest_alpha_0.1,1,0.21212868694754927,6,2,4,13,11,1545
+Random forest,full_seed2026_random_forest_alpha_0.1,2,0.4123166948662139,7,1,4,7,6,2778
+Random forest,full_seed2026_random_forest_alpha_0.1,3,0.47610511781346976,8,0,5,0,0,3424
+Random forest,full_seed2026_random_forest_alpha_0.1,4,0.3514882055162159,12,0,5,0,0,941
 Random forest,full_seed42_random_forest_alpha_0.1,1,0.2748335225814218,6,1,4,18,17,1545
 Random forest,full_seed42_random_forest_alpha_0.1,2,0.5013070394437723,7,0,4,2,2,2778
 Random forest,full_seed42_random_forest_alpha_0.1,3,0.47434870715630967,8,0,5,0,0,3424

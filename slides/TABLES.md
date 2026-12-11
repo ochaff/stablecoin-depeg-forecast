@@ -12,7 +12,7 @@ The model is called **SCQF** (formerly ANGEL) in every table listed here.
 |---|---|
 | Forecast evaluation (Section 5.2: benchmark, DM, VaR/ES, calibration figure) | 6 per trained model: SCQF = the six full-model ablation runs (MLflow 3603, seeds 1000, 1001, 1010, 1011, 1101, 1111; rerun 2026-11-30, run ids in `SL/data/ablation/run_manifest.csv`); TiDE and TimeXer (spline + GPD head) = seeds 1, 7, 42, 100, 1233, 2026. GARCH, ARIMA, Naive: deterministic, 1 run |
 | Ablation | 6 matched seeds per variant (same seeds as above) |
-| Early-warning comparison | 3 per trained model (SCQF holdout: 1000, 1001, 1010, the three lowest of the six; the 6-seed holdout WA-NBC is 0.384 (0.358 without the event-state mask) and belongs in a footnote) |
+| Early-warning comparison (`tab:wanbc`, since 2026-12-11) | 6 per trained model, CV and holdout: SCQF = the forecast-evaluation seeds above (holdout: the six ablation full runs; CV: `lightning_logs/earlywarning_ablations_cv_2026-12-09/fc_full_seed*`, from `scripts/run_ablations_cv.sh`); TiDE and TimeXer = 1, 7, 42, 100, 1233, 2026 (CV refits 100 / 1233 / 2026 and holdout scoring of the existing Quantlet 12 forecasts added 2026-12-11); Kumo, TabICL, CatBoost, LightGBM, XGBoost, random forest = 1233, 7, 42 + 1, 100, 2026 (added 2026-12-11 by `scripts/run_wanbc_6seeds.sh`; Kumo trained locally with `sdm`, CV runs in Quantlet 8 `lightning_logs/kumo_extra_seeds_2026-12-11`). XGBoost's holdout scores do not depend on the seed (all six identical). ARIMA, GARCH-t: 1 run; SCQF classifier (not in the paper): 1 run. Before: 3 seeds (SCQF CV 1233 / 7 / 42, holdout 1000 / 1001 / 1010); 3-seed outputs not kept in the repo (git history) |
 
 ## Forecast evaluation (Section 5.2)
 
@@ -187,10 +187,14 @@ single episode; the mask splits that episode into many.
 `compute_results.py`, not in a paper table) were not rerun and are unmasked; `simple_cost_loss_wanbc.csv` (not in a
 paper table) is a by-product of `compute_simple_cost_loss_prior.py`.
 
-Key numbers (WA-NBC, simple prior, holdout / CV; unmasked in brackets): SCQF 0.398 / 0.452 (0.374 / 0.383),
-TimeXer 0.098 / 0.249, Kumo 0.083 / 0.108, TiDE 0.057 / 0.155, GARCH-t 0.055 / 0.315, XGBoost -0.012 / 0.093,
-CatBoost -0.043 / 0.096, TabICL -0.060 / 0.037, LightGBM -0.105 / 0.025, random forest -0.115 / 0.087,
-ARIMA -0.127 / -0.106, SCQF classifier (CV only) 0.019.
+Key numbers (WA-NBC, simple prior, holdout / CV, six seeds; unmasked in brackets): SCQF 0.384 / 0.465
+(0.358 / 0.399), TimeXer 0.140 / 0.225, Kumo 0.081 / 0.087, TiDE 0.070 / 0.147, GARCH-t 0.055 / 0.315,
+XGBoost -0.012 / 0.101, CatBoost -0.040 / 0.079, TabICL -0.051 / 0.045, LightGBM -0.058 / 0.033, random forest
+-0.107 / 0.080, ARIMA -0.127 / -0.106, SCQF classifier (CV only) 0.019. Holdout ranking unchanged from three
+seeds; on the CV XGBoost moves from 7th to 5th, Kumo 5th -> 6th, random forest 8th -> 7th, CatBoost 6th -> 8th
+(all within 0.02 of each other). Three seeds (until 2026-12-11): SCQF 0.398 / 0.452 (0.374 / 0.383),
+TimeXer 0.098 / 0.249, Kumo 0.083 / 0.108, TiDE 0.057 / 0.155, XGBoost -0.012 / 0.093, CatBoost -0.043 / 0.096,
+TabICL -0.060 / 0.037, LightGBM -0.105 / 0.025, random forest -0.115 / 0.087.
 Before the 2026-12-07 change of L: SCQF 0.354 / 0.418 (0.314 / 0.322), Kumo 0.095 / 0.103, TimeXer 0.043 / 0.233,
 GARCH-t 0.031 / 0.281, TiDE 0.020 / 0.115.
 

@@ -35,12 +35,15 @@ from early_warning.events import event_onsets, score_events  # noqa: E402
 
 DATA = REPO / "slides/data"
 POOL = REPO / "lightning_logs/earlywarning_pool_15bps_2026-11-19"
+SCQF_CV = REPO / "lightning_logs/earlywarning_ablations_cv_2026-12-09"
 Q8 = REPO.parent / "onchain-insights/8. Early-Warning Classifier Cross Validation"
 THRESHOLD, MIN_LEAD, MAX_LEAD, COOLDOWN, PEAK_HOURS = 15, 2, 24, 12, 24
 
 # model -> (family, run directories). Same pool experiment and feature set (full) for every model.
 CV_MODELS = {
-    "ANGEL exceedance": ("forecast", sorted(POOL.glob("fc_full_seed*_ANGEL_fc_exceedance_alpha_0.1"))),
+    # SCQF: the six seeds of the forecast evaluation and the ablation (1000 1001 1010 1011 1101 1111), CV refits of
+    # scripts/run_ablations_cv.sh (variant full); until 2026-12-11 the pool runs fc_full_seed{1233,7,42} (POOL)
+    "ANGEL exceedance": ("forecast", sorted(SCQF_CV.glob("fc_full_seed*_ANGEL_fc_exceedance_alpha_0.1"))),
     "ARIMA": ("forecast", [POOL / "bench_arima_seed1_ARIMA_fc_exceedance_alpha_0.1"]),
     "GARCH-t": ("forecast", [POOL / "bench_garch_t_seed1_GARCH_t_fc_exceedance_alpha_0.1"]),
     "TiDE forecast": ("forecast", sorted(d for d in POOL.glob("bench_tide_sg_seed*_TiDE_SG_fc_exceedance_alpha_0.1") if (d / "artifacts/cv/operational_scores.parquet").exists())),
@@ -52,7 +55,9 @@ CV_MODELS = {
     # Kumo: the Quantlet 8 specification (all fitting rows as context), the one with holdout predictions
     "Kumo": ("classifier", [Q8 / "lightning_logs/kumo_context_cv_2026-11-18/all_seed1233_kumo_tabular_alpha_1.0"]
              + [Q8 / f"lightning_logs/cv_reproduction_2026-11-18_seeds/lead6_24_threshold_15_alpha_1.0_seed{s}"
-                     "_kumo_tabular_alpha_1.0" for s in (7, 42)]),
+                     "_kumo_tabular_alpha_1.0" for s in (7, 42)]
+             + [Q8 / f"lightning_logs/kumo_extra_seeds_2026-12-11/all_seed{s}_kumo_tabular_alpha_1.0"   # run_wanbc_6seeds.sh
+                for s in (1, 100, 2026)]),
     **{name: ("classifier", sorted(POOL.glob(f"full_seed*_{tag}_alpha_0.1")))
        for name, tag in [("TabICL", "tabicl_v2"), ("CatBoost", "catboost"),
                          ("LightGBM", "lightgbm"), ("XGBoost", "xgboost"), ("Random forest", "random_forest")]},
@@ -110,7 +115,7 @@ def run_cv():
 
 
 # ------------------------------------------------------------------------------------------------------- holdout
-# TiDE / TimeXer: the paper's benchmarks (spline + GPD head, section 12), release seed 1 and seeds 7, 42.
+# TiDE / TimeXer: the paper's benchmarks (spline + GPD head, section 12), release seed 1 and seeds 7, 42, 100, 1233, 2026.
 # (The MQLoss variants of benchmark_outputs/ here are no longer used.)
 S12 = REPO.parent / "onchain-insights/12. Evaluation of Probabilistic Forecasts/benchmark_outputs"
 SPLINE = {"TiDE": "tide_hist_exog", "TimeXer": "timeXer_hist_exog"}
@@ -123,7 +128,7 @@ def spline_scores(times):
     out = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(index=times)
     new = False
     for label, folder in SPLINE.items():
-        for d, seed in [(S12 / folder, 1)] + [(S12 / f"{folder}_seed{s}", s) for s in (7, 42)]:
+        for d, seed in [(S12 / folder, 1)] + [(S12 / f"{folder}_seed{s}", s) for s in (7, 42, 100, 1233, 2026)]:
             col, f = f"{label} SG seed{seed}", d / "preds_test_set.pkl"
             if col in out or not f.exists():
                 continue
@@ -140,9 +145,9 @@ def spline_scores(times):
     return out
 
 
-# SCQF holdout seeds in the model comparison: three of the six ablation-study "full" runs (the three lowest seeds),
-# so that every trained model has three seeds (the ablation table keeps all six)
-SCQF_SEEDS = (1000, 1001, 1010)
+# SCQF holdout seeds in the model comparison: the six ablation-study "full" runs (every trained model has six seeds
+# since 2026-12-11; before, the three lowest, 1000 1001 1010)
+SCQF_SEEDS = (1000, 1001, 1010, 1011, 1101, 1111)
 
 
 def holdout_scores(context):
